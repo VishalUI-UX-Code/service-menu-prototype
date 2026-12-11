@@ -88,8 +88,8 @@ input:focus-visible{outline:none}
 .cart-body{flex:1;overflow:auto;display:flex;justify-content:space-between;padding-top:16px}
 .cart-left{flex:1 1 auto;min-width:0;padding-left:24px}
 .carry{background:var(--bar);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:8px}
-.carry b{font-weight:400;font-size:16px;line-height:19px;color:var(--text)}
-.carry span{font-size:14px;line-height:17px;color:var(--text-2)}
+.carry>b,.carry__t b{font-weight:400;font-size:16px;line-height:19px;color:var(--text)}
+.carry>span,.carry__t span{font-size:14px;line-height:17px;color:var(--text-2)}
 .cart-right{flex:0 0 760px;max-width:52.8%;display:flex;flex-direction:column;gap:24px}
 .csec{display:flex;flex-direction:column;gap:6px;padding:0 24px 0 20px}
 .csec--last{padding-bottom:16px}
@@ -272,8 +272,8 @@ mark{background:rgba(64,156,255,.28);color:var(--white);border-radius:3px;paddin
 /* cart */
 .subhead__date{font-size:14px;line-height:20px;gap:2px}
 .pay{font-size:24px;line-height:22px}
-.carry b{font-size:17px;line-height:24px}
-.carry span{font-size:14px;line-height:20px}
+.carry>b,.carry__t b{font-size:17px;line-height:24px}
+.carry>span,.carry__t span{font-size:14px;line-height:20px}
 .csec__label,.slabel{font-size:13px;line-height:18px;letter-spacing:.5px;color:var(--label)}
 .clink,.crow,.cselect{font-size:17px;line-height:24px}
 .crow--muted{font-size:14px;line-height:20px;color:var(--label)}
@@ -393,8 +393,8 @@ mark{background:rgba(64,156,255,.28);color:var(--white);border-radius:3px;paddin
 /* cart */
 .subhead__date{font-size:14px;line-height:19.6px;font-weight:300;color:var(--price)}
 .pay{font-size:24px;font-weight:300}
-.carry b{font-size:17px;line-height:23.8px;font-weight:400}
-.carry span{font-size:14px;line-height:19.6px;letter-spacing:.3px}
+.carry>b,.carry__t b{font-size:17px;line-height:23.8px;font-weight:400}
+.carry>span,.carry__t span{font-size:14px;line-height:19.6px;letter-spacing:.3px}
 .csec__label,.slabel{font-size:13px;line-height:13px;letter-spacing:0;font-weight:300}
 .clink,.crow,.cselect,.crow .val{font-size:17px;line-height:23.8px;font-weight:300}
 .crow--muted{font-size:14px;line-height:19.6px}
@@ -449,6 +449,7 @@ mark{background:rgba(64,156,255,.28);color:var(--white);border-radius:3px;paddin
 .carry__n{font-size:14px;line-height:19.6px;color:var(--text-2)}
 .cline{padding:16px}
 .cline+.cline{border-top:1px solid var(--line)}
+.cline:has(.cline__svcs){padding-bottom:0}
 .cline__item{display:flex;align-items:flex-start;gap:14px}
 .cline__img{flex:none;width:54px;height:70px;border-radius:8px;background:#efebe5;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .cline__img svg{width:46px;height:46px}
@@ -457,31 +458,46 @@ mark{background:rgba(64,156,255,.28);color:var(--white);border-radius:3px;paddin
 .cline__meta{font-size:14px;line-height:19.6px;font-weight:300;letter-spacing:.3px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cline__price,.cline__sprice{flex:none;font-size:17px;line-height:23.8px;font-weight:400;color:var(--white);font-variant-numeric:tabular-nums}
 .cline__svcs{margin:12px 0 0 68px}
-.cline__svc{position:relative;display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.cline__svc{position:relative;display:flex;align-items:center;gap:14px;min-height:71px;padding:12px 0;border-top:1px solid var(--line)}
 .cline__svc::before{content:"";position:absolute;left:-46px;top:-1px;height:calc(50% + 1px);width:32px;border-left:1.5px solid var(--line-15);border-bottom:1.5px solid var(--line-15)}
 .cline__svc:first-child::before{top:-13px;height:calc(50% + 13px)}
 .cline__svc:not(:last-child)::after{content:"";position:absolute;left:-46px;top:50%;bottom:0;border-left:1.5px solid var(--line-15)}
 .cline__tile .tile{width:42px;height:42px;border-radius:6px;border:1px solid var(--line-15)}
 .cline__tile .tile svg{width:22px;height:22px}
 .cline__sname{font-size:17px;line-height:23.8px;font-weight:400;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ---------- service actions popover (from the add-ons cart menu) ---------- */
+.cline__svc{width:100%;text-align:left;color:inherit}
+.cline__svc:hover .cline__sname{text-decoration:none}
+.pop-layer{position:absolute;inset:0;z-index:40}
+.pop{position:absolute;width:270px;display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 8px 24px rgba(0,0,0,.45));animation:popIn .14s ease-out}
+.pop__box{align-self:stretch;background:#242424;border-radius:12px;overflow:hidden}
+.pop__item{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px 17px;font-size:17px;line-height:23.8px;font-weight:400;color:var(--white)}
+.pop__item+.pop__item{box-shadow:inset 0 1px 0 #393939}
+.pop__item--red{color:#ff6257}
+.pop__item:hover,.pop__item:focus-visible{background:rgba(255,255,255,.04);outline:0}
+.pop__ptr{width:30px;height:14px;background:#242424;clip-path:polygon(0 0,100% 0,50% 100%)}
+@keyframes popIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+#app[data-mode=qa] .pop__box,#app[data-mode=qa] .pop__ptr{background:#393a3d}   /* one step above the #24252d card, as in the add-ons menu */
+#app[data-mode=qa] .pop__item--red{color:#ff453a}
 /* ---------- Service Item (first step of Add Service) – 1:1 with the POS screen ---------- */
-.spage{flex:1;overflow:auto;background:var(--bg);padding:35px 0 60px}
-.spage__label{padding:0 15px;margin-bottom:10px;font-size:13px;line-height:13px;font-weight:300;text-transform:uppercase;color:#6d6d72}
-.slist{background:var(--bar)}
-.srow{display:flex;align-items:stretch;width:100%;padding-left:15px;text-align:left;color:var(--white)}
-.srow__media{flex:none;display:flex;align-items:center;padding:9px 0 10px}
+.spage{flex:1;overflow:auto;background:var(--bg);padding:16px 16px 60px}
+.slist{background:var(--bar);border-radius:10px;overflow:hidden}
+.srow{display:flex;align-items:stretch;gap:15px;width:100%;padding-left:15px;text-align:left;color:var(--white);border-bottom:1px solid rgba(200,199,204,.15)}
+.srow:last-child{border-bottom:0}
+.srow--all{padding-block:6px}
+.srow__media{flex:none;display:flex;align-items:center;gap:15px;padding:9px 0 10px}
 .sbox{flex:none;width:30px;height:30px;border-radius:4px;border:1px solid #c7c7cc;display:flex;align-items:center;justify-content:center}
 .sbox svg{width:16px;height:16px;opacity:0}
 .srow--on .sbox{background:#393a3d;border-color:#393a3d}
 .srow--on .sbox svg{opacity:1}
-.srow__img{flex:none;width:40px;height:60px;margin-left:15px;border-radius:2px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.srow__img{flex:none;width:40px;height:60px;border-radius:2px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .srow__img svg{width:38px;height:38px}
-.srow__inner{flex:1;min-width:0;margin-left:15px;padding:10px 15px 9px 0;display:flex;flex-direction:column;justify-content:center;box-shadow:inset 0 -1px 0 rgba(200,199,204,.15)}
-.srow:last-child .srow__inner{box-shadow:none}
+.srow__inner{flex:1;min-width:0;padding:10px 15px 9px 0;display:flex;flex-direction:column;justify-content:center;gap:6px}
 .srow__top{display:flex;align-items:flex-start;gap:20px}
-.srow__t{flex:1;min-width:0;font-size:17px;line-height:23.8px;font-weight:400;color:var(--white)}
-.srow__p{flex:none;padding-left:5px;font-size:17px;line-height:23.8px;font-weight:300;font-variant-numeric:tabular-nums}
-.srow__sub{display:flex;flex-wrap:wrap;column-gap:4px;font-size:14px;line-height:19.6px;font-weight:300;letter-spacing:.3px;color:var(--white)}
+.srow__t{flex:1;min-width:0;font-size:17px;line-height:23.8px;font-weight:400;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow--all .srow__t{flex:none}
+.srow__p{flex:none;font-size:17px;line-height:23.8px;font-weight:300;font-variant-numeric:tabular-nums}
+.srow__sub{display:flex;flex-wrap:wrap;column-gap:4px;font-size:14px;line-height:19.6px;font-weight:300;letter-spacing:.3px;color:var(--text-2)}
 .tb-done--off{opacity:.4}
 #app[data-mode=qa]{
   --bg:#1d1d26; --bar:#393a3d; --elev:#393a3d; --card:#24252d; --card-line:#3d3e43;
@@ -494,7 +510,8 @@ mark{background:rgba(64,156,255,.28);color:var(--white);border-radius:3px;paddin
 }
 /* bars: toolbar, cart header, tab bar, tray = POS bar */
 #app[data-mode=qa] .toolbar,#app[data-mode=qa] .subhead,#app[data-mode=qa] .tabbar,#app[data-mode=qa] .tray{background:#393a3d}
-#app[data-mode=qa] .subhead__date{color:#d1d1d6}
+#app[data-mode=qa] .subhead__date{color:#fff}
+#app[data-mode=qa] .crow--muted{color:#8e8e93}
 /* search: POS search box + scan cell */
 #app[data-mode=qa] .search{background:#393a3d}
 #app[data-mode=qa] .search__box{background:#24262c;border-bottom-color:rgba(108,109,113,.3)}
@@ -527,6 +544,18 @@ mark{background:rgba(64,156,255,.28);color:var(--white);border-radius:3px;paddin
 #app[data-mode=qa] mark{background:rgba(64,156,255,.28)}
 #app[data-mode=qa] .spage{background:#1d1d26}
 #app[data-mode=qa] .slist{background:#24252d}
+/* QA · Figma 1:1 pass (12 Dec): card heights, selected inset, crumb dot */
+@container app (min-width:601px){
+  #app[data-mode=qa] .list>[data-svc]>.row .row__txt,#app[data-mode=qa] .list>button.row .row__txt{min-height:48px}
+  #app[data-mode=qa] .list>button.row{min-height:0}
+  #app[data-mode=qa] .list>.sel{padding:17px 16px 16px 17px}
+}
+#app[data-mode=qa] .crumb-sep{color:#6d6d72}
+#app[data-mode=qa] .rail{border-right-color:rgba(200,199,204,.15)}
+#app[data-mode=qa] .dialog{outline-color:rgba(200,199,204,.15)}
+#app[data-mode=qa] .search__box{border-bottom-color:rgba(200,199,204,.15)}
+#app[data-mode=qa] .search__scan{border-left-color:rgba(200,199,204,.15);border-bottom-color:rgba(200,199,204,.15)}
+#app[data-mode=qa] .list--search .row__name{font-weight:400}   /* Figma 09: search result names Regular */
 /* QA · designer corrections from Figma "Service Menu v5 · QA" (11 Dec 2026): padding + font weights */
 @container app (min-width:601px){
   #app[data-mode=qa] .toolbar{padding:6px 16px 6px 21px}
@@ -736,10 +765,10 @@ function cartLine(it){
         <span class="cline__meta">UPC: ${it.upc} · Code: ${it.code}</span>
         <span class="cline__meta">Qty: 1 · Assoc: ${esc(it.assoc)} · Tax Rate: 22%</span></div>
       <span class="cline__price tnum">${money(it.price)}</span></div>
-    ${svcs.length?`<div class="cline__svcs">${svcs.map(c=>{ const n=byId[c.id]; return `<div class="cline__svc">
+    ${svcs.length?`<div class="cline__svcs">${svcs.map(c=>{ const n=byId[c.id]; return `<button class="cline__svc" data-act="svc-menu" data-item="${it.id}" data-id="${c.id}" aria-haspopup="menu" aria-label="${esc(n.name)}, service, actions">
       <span class="cline__tile">${catIcon(topCat(n).name)}</span>
       <div class="cline__txt"><span class="cline__sname">${esc(n.name)}</span><span class="cline__meta">Service · Qty: 1${c.note?` · “${esc(c.note)}”`:''}</span></div>
-      <span class="cline__sprice tnum">${money(c.price)}</span></div>`; }).join('')}</div>`:''}
+      <span class="cline__sprice tnum">${money(c.price)}</span></button>`; }).join('')}</div>`:''}
   </div>`;
 }
 function renderCart(){
@@ -772,6 +801,19 @@ function renderCart(){
   <div class="toast" id="toast" role="status" aria-live="polite"></div>`;
 }
 
+/* service actions popover (add-ons cart menu, Figma 51406:23526) – only Remove */
+const TRASH = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function openSvcMenu(item,id){
+  closeSvcMenu();
+  const row=app.querySelector(`.cline__svc[data-item="${item}"][data-id="${id}"]`); if(!row) return;
+  const A=app.getBoundingClientRect(), r=row.getBoundingClientRect();
+  app.insertAdjacentHTML('beforeend', `<div class="pop-layer" data-act="menu-close"><div class="pop" role="menu" aria-label="Service actions" style="left:${Math.round(r.left-A.left+176)}px;top:${Math.round(r.top-A.top-40)}px">
+    <div class="pop__box"><button class="pop__item pop__item--red" role="menuitem" data-act="svc-remove" data-item="${item}" data-id="${id}"><span>Remove</span>${TRASH}</button></div>
+    <span class="pop__ptr" aria-hidden="true"></span></div></div>`);
+  app.querySelector('.pop__item')?.focus();
+}
+function closeSvcMenu(){ app.querySelector('.pop-layer')?.remove(); }
+
 /* ================= SELECT ITEM (first step of Add Service) ================= */
 function openItems(){ S.items = ITEMS.map(i=>i.id); S.modal=null; S.screen='items'; render(); }   // POS: every item starts ticked
 function renderItems(){   // 1:1 with the POS "Service Item" screen (stylistdev → cart → Add Service)
@@ -781,9 +823,8 @@ function renderItems(){   // 1:1 with the POS "Service Item" screen (stylistdev 
       <span class="srow__inner"><span class="srow__top"><span class="srow__t">${esc(it.name)}</span><span class="srow__p">${money(it.price)}</span></span>
         <span class="srow__sub"><span>UPC: ${it.upc}</span><span>Quantity: 1</span><span>Code: ${it.code}</span><span>Assoc: ${esc(it.assoc)}</span><span>Tax Rate:22%</span></span></span></button>`; };
   app.innerHTML = `
-  ${toolbar({title:'Service Item', back:'Back', backAct:'items-back', line:true, right:`<button class="tb-done ${n?'':'tb-done--off'}" data-act="items-next" ${n?'':'aria-disabled="true"'}>Next</button>`})}
+  ${toolbar({title:'Select Item', back:'Back', backAct:'items-back', line:true, right:`<button class="tb-done ${n?'':'tb-done--off'}" data-act="items-next" ${n?'':'aria-disabled="true"'}>Next</button>`})}
   <main class="spage">
-    <div class="spage__label">Items</div>
     <div class="slist">
       <button class="srow srow--all ${all?'srow--on':''}" data-act="pick-all" role="checkbox" aria-checked="${all}"><span class="srow__media"><i class="sbox">${I.check}</i></span><span class="srow__inner"><span class="srow__t">Select All</span></span></button>
       ${ITEMS.map(row).join('')}
@@ -900,7 +941,7 @@ function body(){
     const svcs=SERVICES.filter(s=>{const h=(s.name+' '+(s.sku||'')+' '+pathText(s)).toLowerCase(); return words.every(w=>h.includes(w));});
     const groups=[]; // Figma 09: categories are no longer listed in search results
     if(!svcs.length&&!groups.length) return `<div class="empty"><b>No services match “${esc(S.query)}”</b>Try one word, like “laces” or “resole”, or scan the SKU.</div>`;
-    return `<div class="list">
+    return `<div class="list list--search">
       ${groups.length?`<div class="slabel">Categories</div>${groups.slice(0,5).map(g=>groupRow(g,words)).join('')}`:''}
       ${svcs.length?`<div class="slabel">Services · ${svcs.length}</div>${svcs.map(s=>svcRow(s,{path:true,words})).join('')}`:''}</div>`;
   }
@@ -1005,6 +1046,9 @@ let tt; function toast(m){ const t=document.getElementById('toast'); if(!t) retu
 app.addEventListener('click', e=>{
   const b=e.target.closest('[data-act]'); if(!b) return; const a=b.dataset.act, id=b.dataset.id;
   if(a==='scrim'){ if(e.target===b) closeModal(); return; }
+  if(a==='menu-close'){ if(e.target===b) closeSvcMenu(); return; }
+  if(a==='svc-menu'){ openSvcMenu(b.dataset.item,id); return; }
+  if(a==='svc-remove'){ const n=byId[id]; S.cart=S.cart.filter(c=>!(c.item===b.dataset.item&&c.id===id)); closeSvcMenu(); renderCart(); toast(`${n.name} removed from ${itemById[b.dataset.item].name}`); return; }
   if(a==='open-items') openItems();
   else if(a==='pick-item'){ S.items = S.items.includes(id) ? S.items.filter(x=>x!==id) : ITEMS.map(i=>i.id).filter(x=>x===id||S.items.includes(x)); renderItems(); app.querySelector(`[data-id="${id}"]`)?.focus(); }
   else if(a==='pick-all'){ S.items = S.items.length===ITEMS.length ? [] : ITEMS.map(i=>i.id); renderItems(); app.querySelector('.srow--all')?.focus(); }
@@ -1035,7 +1079,7 @@ app.addEventListener('focusin', e=>{ const t=e.target; if(!t.dataset?.f) return;
   if(t.dataset.f==='price') t.select(); });
 app.addEventListener('focusout', e=>{ const t=e.target; if(t.dataset?.f==='price'){ const d=S.draft.get(t.dataset.id); const v=num(t.value); if(d&&v!=null){ d.price=money(v); t.value=d.price; } } });
 app.addEventListener('keydown', e=>{
-  if(e.key==='Escape'){ if(S.modal) closeModal(); else if(e.target.id==='q'){ setQuery(''); renderMenu(); } }
+  if(e.key==='Escape'){ if(app.querySelector('.pop-layer')){ const t=app.querySelector('.pop-layer'); closeSvcMenu(); return; } if(S.modal) closeModal(); else if(e.target.id==='q'){ setQuery(''); renderMenu(); } }
   if(e.key==='Enter' && e.target.id==='q'){ const sku=SERVICES.find(s=>s.sku && s.sku.toLowerCase()===S.query.trim().toLowerCase()); if(sku) scan(sku.sku); }
 });
 
