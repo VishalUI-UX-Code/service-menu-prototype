@@ -1,6 +1,7 @@
 /* Password gate (same as the add-ons flow). Every request goes through this Worker first: without a valid session cookie the visitor
    only ever receives the password screen; the prototype (dist/, the ASSETS binding) is served after the password is
    checked here, on the server. The password is the GATE_PASSWORD secret: it is not in the code or the repository.
+   Without that secret the link is open (search engines still blocked); setting it turns the gate on.
    The cookie is signed with a key derived from the password, so changing the password signs everyone out. */
 import GATE_HTML from './gate.html';
 
@@ -36,7 +37,11 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url), password = env.GATE_PASSWORD;
     if (url.pathname === '/robots.txt') return env.ASSETS.fetch(request);
-    if (!password) return new Response('The prototype password is not set.', { status: 503, headers: { 'cache-control': 'no-store' } }); // never open by accident
+    if (!password) { // no GATE_PASSWORD secret: the link is open (still not indexed). Set the secret to turn the gate on.
+      const res = await env.ASSETS.fetch(request); const out = new Response(res.body, res);
+      out.headers.set('x-robots-tag', 'noindex, nofollow'); out.headers.set('cache-control', 'no-cache');
+      return out;
+    }
 
     if (request.method === 'POST' && url.pathname === '/unlock') {
       const origin = request.headers.get('origin');

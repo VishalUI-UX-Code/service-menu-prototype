@@ -3,7 +3,7 @@
 Clickable prototype of the Stylist POS **Add Service** flow, extended from 2 fixed levels to a hierarchy that can be any depth.
 
 ## Current build (v5) — live link
-**https://service-menu-prototype.vishal-veigas.workers.dev** (password protected, not indexed by search engines).
+**https://service-menu-prototype.vishal-veigas.workers.dev** (open link for now, not indexed by search engines; setting a password turns the gate on).
 The published prototype is `v5-pos-type.html` (localhost:5204): 3 service cards per row with Price and Note on every card, the live POS type system and the POS system font. The gear button (bottom left) switches Tablet/Phone and jumps to 14 scenarios.
 
 ```bash
@@ -15,7 +15,7 @@ npm run deploy     # build, then deploy to Cloudflare Workers (wrangler.jsonc)
 
 ### Password gate (same as the add-ons flow)
 `worker/index.js` runs before every request and only serves `dist/` after the password is checked on the server. The screen is `worker/gate.html`.
-- The password is the `GATE_PASSWORD` Cloudflare secret. It is not in the repository. Without it the Worker answers 503 and serves nothing.
+- The password is the `GATE_PASSWORD` Cloudflare secret. It is not in the repository. Without it the link is open (still `noindex`); once it is set, every visitor gets the password screen.
 - Set or change it: `npx wrangler secret put GATE_PASSWORD` (it asks for the value). Changing it signs every visitor out.
 - Local test: put `GATE_PASSWORD="..."` in `.dev.vars` (git-ignored, see `.dev.vars.example`), then `npm run dev:gate`.
 
