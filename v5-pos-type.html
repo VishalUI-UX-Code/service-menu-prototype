@@ -556,6 +556,10 @@ mark{background:rgba(64,156,255,.28);color:var(--white);border-radius:3px;paddin
 #app[data-mode=qa] .search__box{border-bottom-color:rgba(200,199,204,.15)}
 #app[data-mode=qa] .search__scan{border-left-color:rgba(200,199,204,.15);border-bottom-color:rgba(200,199,204,.15)}
 #app[data-mode=qa] .list--search .row__name{font-weight:400}   /* Figma 09: search result names Regular */
+/* QA · Bottom Nav per Figma (12 Dec): labels Regular 12/14, icon→label gap 6, tab 44 tall */
+@container app (min-width:601px){
+  #app[data-mode=qa] .tab{gap:6px;font-size:12px;line-height:14px;font-weight:400}
+}
 /* QA · designer corrections from Figma "Service Menu v5 · QA" (11 Dec 2026): padding + font weights */
 @container app (min-width:601px){
   #app[data-mode=qa] .toolbar{padding:6px 16px 6px 21px}
