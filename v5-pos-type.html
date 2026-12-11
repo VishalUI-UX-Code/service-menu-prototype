@@ -484,6 +484,20 @@ mark{background:rgba(64,156,255,.28);color:var(--white);border-radius:3px;paddin
 #app[data-mode=qa] .item{background:#1d1d26;border-color:#3d3e43}
 #app[data-mode=qa] .toast{background:#292930;border-color:#3d3e43}
 #app[data-mode=qa] mark{background:rgba(64,156,255,.28)}
+/* QA · designer corrections from Figma "Service Menu v5 · QA" (11 Dec 2026): padding + font weights */
+@container app (min-width:601px){
+  #app[data-mode=qa] .toolbar{padding:6px 16px 6px 21px}
+  #app[data-mode=qa] .toolbar--line{height:58px;padding-bottom:7px}
+  #app[data-mode=qa] .tray,#app[data-mode=qa] .tabbar{padding:12px 24px}
+  #app[data-mode=qa] .item__hd,#app[data-mode=qa] .item--err .item__hd{padding:14px 6px 4px 16px}
+  #app[data-mode=qa] .item:not(.item--err) .edit{padding-bottom:16px}
+  #app[data-mode=qa] .item .ferr{padding:0 0 16px 16px}
+  #app[data-mode=qa] .dialog__ft{padding:18px 24px}
+}
+#app[data-mode=qa] .row__name,#app[data-mode=qa] .item__name{font-weight:500}          /* service names: Medium */
+#app[data-mode=qa] .list>button.row .row__name,#app[data-mode=qa] .cats .row__name{font-weight:400}  /* group names: Regular */
+#app[data-mode=qa] .ritem__name{font-weight:400}                                         /* rail labels: Regular */
+#app[data-mode=qa] .search__box input{font-weight:300}                                   /* search text: Light */
 .proto__hint{margin:6px 4px 0;font-size:12px;line-height:16px;color:#8e8e93}
 /* ---------- phone (container ≤ 600px) – adapted from the desktop frames ---------- */
 @container app (max-width:600px){
