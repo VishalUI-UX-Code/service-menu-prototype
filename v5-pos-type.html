@@ -442,6 +442,44 @@ mark{background:rgba(64,156,255,.28);color:var(--white);border-radius:3px;paddin
      check line #c7c7cc · blue #409cff · green #30d158 · red #ff453a · secondary text white 70%
    Layout, sizes, type and behaviour are identical to the Design version.
    ===================================================================== */
+/* ---------- items in the cart, services grouped under their item (add-on grouping) ---------- */
+.carry--lines{padding:0;gap:0}
+.carry__hd{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px;border-bottom:1px solid var(--line)}
+.carry__t{display:flex;flex-direction:column;gap:8px}
+.carry__n{font-size:14px;line-height:19.6px;color:var(--text-2)}
+.cline{padding:16px}
+.cline+.cline{border-top:1px solid var(--line)}
+.cline__item{display:flex;align-items:flex-start;gap:14px}
+.cline__img{flex:none;width:54px;height:70px;border-radius:8px;background:#efebe5;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cline__img svg{width:46px;height:46px}
+.cline__txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left}
+.cline__name{font-size:17px;line-height:23.8px;font-weight:400;text-transform:uppercase;letter-spacing:.3px;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cline__meta{font-size:14px;line-height:19.6px;font-weight:300;letter-spacing:.3px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cline__price,.cline__sprice{flex:none;font-size:17px;line-height:23.8px;font-weight:400;color:var(--white);font-variant-numeric:tabular-nums}
+.cline__svcs{margin:12px 0 0 68px}
+.cline__svc{position:relative;display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.cline__svc::before{content:"";position:absolute;left:-46px;top:-1px;height:calc(50% + 1px);width:32px;border-left:1.5px solid var(--line-15);border-bottom:1.5px solid var(--line-15)}
+.cline__svc:first-child::before{top:-13px;height:calc(50% + 13px)}
+.cline__svc:not(:last-child)::after{content:"";position:absolute;left:-46px;top:50%;bottom:0;border-left:1.5px solid var(--line-15)}
+.cline__tile .tile{width:42px;height:42px;border-radius:6px;border:1px solid var(--line-15)}
+.cline__tile .tile svg{width:22px;height:22px}
+.cline__sname{font-size:17px;line-height:23.8px;font-weight:400;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ---------- Select Item (first step of Add Service) ---------- */
+.ipage{flex:1;overflow:auto;padding:16px 24px 24px}
+.ipage__in{display:flex;flex-direction:column;gap:14px;max-width:1076px;margin:0 auto}
+.ipage__hd{display:flex;flex-direction:column;gap:6px;padding:0 4px 4px}
+.ilist{background:var(--bar);border-radius:12px;overflow:hidden}
+.irow{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;text-align:left}
+.irow+.irow{border-top:1px solid var(--line)}
+.irow--all{padding-block:12px}
+.irow__all{font-size:17px;line-height:23.8px;font-weight:400;color:var(--white)}
+.irow .cline__img{width:46px;height:60px}
+.irow .cline__img svg{width:40px;height:40px}
+.check__dash{display:block;width:10px;height:2px;border-radius:1px;background:#fff}
+.irow--all[aria-checked=mixed] .check{background:var(--check-on);border:0}
+.irow:hover{background:var(--overlay)}
+.irow--on .check{background:var(--check-on);border:0}
+.irow--on .check svg{opacity:1}
 #app[data-mode=qa]{
   --bg:#1d1d26; --bar:#393a3d; --elev:#393a3d; --card:#24252d; --card-line:#3d3e43;
   --line:rgba(200,199,204,.15); --line-15:rgba(200,199,204,.15); --field:#24252d; --field-line:#393939;
@@ -484,6 +522,10 @@ mark{background:rgba(64,156,255,.28);color:var(--white);border-radius:3px;paddin
 #app[data-mode=qa] .item{background:#1d1d26;border-color:#3d3e43}
 #app[data-mode=qa] .toast{background:#292930;border-color:#3d3e43}
 #app[data-mode=qa] mark{background:rgba(64,156,255,.28)}
+#app[data-mode=qa] .ilist{background:#24252d}
+#app[data-mode=qa] .irow:hover{background:rgba(255,255,255,.04)}
+#app[data-mode=qa] .irow--all[aria-checked=mixed] .check,#app[data-mode=qa] .irow--on .check{background:#393a3d}
+#app[data-mode=qa] .ipage{background:#1d1d26}
 /* QA · designer corrections from Figma "Service Menu v5 · QA" (11 Dec 2026): padding + font weights */
 @container app (min-width:601px){
   #app[data-mode=qa] .toolbar{padding:6px 16px 6px 21px}
@@ -645,7 +687,15 @@ function sectionize(list){
 }
 
 /* ================= state ================= */
-const S = { device:'tablet', screen:'cart', cart:[], draft:new Map(), at:FAV, query:'', tried:false, modal:null, dir:'' };
+/* dummy cart items: services are always added to one or more of these */
+const ITEMS = [
+  {id:'i1', kind:'sneaker', name:'Super-Star Leather Sneakers With Suede Star', upc:'8050235018167', code:'GWF00102_F000323_90100', assoc:'Admin 120', price:530},
+  {id:'i2', kind:'runner',  name:'Running Dad Net And Suede Upper Sneakers',    upc:'8056807110028', code:'GWF00884_F002156_80185', assoc:'Admin 120', price:595},
+  {id:'i3', kind:'bag',     name:'Sally Leather Shoulder Bag',                  upc:'8050235491210', code:'GWA00213_A000411_55331', assoc:'Admin 120', price:1150},
+];
+const itemById = Object.fromEntries(ITEMS.map(i=>[i.id,i]));
+/* cart = service lines, each attached to an item: {item, id, price, note} */
+const S = { device:'tablet', screen:'cart', cart:[], items:[], draft:new Map(), at:FAV, query:'', tried:false, modal:null, dir:'' };
 const app = document.getElementById('app');
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const num = v => { const n = parseFloat(String(v??'').replace(/[^\d.]/g,'')); return isNaN(n)?null:n; };
@@ -657,7 +707,7 @@ const total = () => [...S.draft.values()].reduce((a,d)=>a+(num(d.price)||0),0);
 const plural = (n,w) => `${n} ${w}${n===1?'':'s'}`;
 const rx = w => w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const hl = (text, words) => { let t=esc(text); if(!words?.length) return t; return t.replace(new RegExp('('+words.map(rx).join('|')+')','gi'),'<mark>$1</mark>'); };
-const dirty = () => { const a=[...S.draft.keys()].sort().join(), b=S.cart.map(c=>c.id).sort().join(); return a!==b || [...S.draft].some(([id,d])=>{ const c=S.cart.find(x=>x.id===id); return c && (num(d.price)!==c.price || (d.note||'').trim()!==c.note); }); };
+const dirty = () => S.draft.size>0;
 const today = new Date();
 const ord = d => d+(['th','st','nd','rd'][(d%100>10&&d%100<14)||d%10>3?0:d%10]);
 const dateLine = d => `${d.toLocaleDateString('en-US',{month:'long'})} ${ord(d.getDate())} ${d.getFullYear()}`;
@@ -670,21 +720,41 @@ function toolbar({title, dm, sub, right, back='Back', backAct='noop', line}){
     <div class="tb-right" id="tbr">${right||''}</div>
   </header>`;
 }
+const THUMB = {
+  sneaker: '<path d="M6 34c0-3 2-5 5-5h9l6-9c2-3 6-3 8 0l4 6 12 4c4 1 6 4 6 7v2H6z" fill="#cfc8bf"/><path d="M6 41h50v3H6z" fill="#f4f1ec"/><path d="M27 27l5 4 5-4" stroke="#b5ada3" stroke-width="1.6" fill="none"/><path d="M42 34l3-5 3 5-3 5z" fill="#9a9187"/>',
+  runner:  '<path d="M7 35c0-4 3-6 6-6h7l7-8c2-2 5-2 7 0l5 5 10 4c4 1 6 4 6 7v1H7z" fill="#d9d4cd"/><path d="M7 38h48v6H7z" fill="#bdb6ad"/><path d="M20 29h18M24 25h10" stroke="#a69e94" stroke-width="1.6"/>',
+  bag:     '<path d="M18 24c0-7 5-12 13-12s13 5 13 12" stroke="#8c7d6c" stroke-width="2.4" fill="none"/><rect x="11" y="24" width="40" height="26" rx="4" fill="#b7a48f"/><rect x="27" y="31" width="8" height="5" rx="1" fill="#e8dccb"/>',
+};
+const thumb = k => `<span class="cline__img" aria-hidden="true"><svg viewBox="0 0 62 62">${THUMB[k]}</svg></span>`;
+const topCat = n => { let g=n.parent; while(g.parent && g.parent!==ROOT) g=g.parent; return g; };
+function cartLine(it){
+  const svcs = S.cart.filter(c=>c.item===it.id);
+  return `<div class="cline">
+    <div class="cline__item">${thumb(it.kind)}
+      <div class="cline__txt"><span class="cline__name">${esc(it.name)}</span>
+        <span class="cline__meta">UPC: ${it.upc} · Code: ${it.code}</span>
+        <span class="cline__meta">Qty: 1 · Assoc: ${esc(it.assoc)} · Tax Rate: 22%</span></div>
+      <span class="cline__price tnum">${money(it.price)}</span></div>
+    ${svcs.length?`<div class="cline__svcs">${svcs.map(c=>{ const n=byId[c.id]; return `<div class="cline__svc">
+      <span class="cline__tile">${catIcon(topCat(n).name)}</span>
+      <div class="cline__txt"><span class="cline__sname">${esc(n.name)}</span><span class="cline__meta">Service · Qty: 1${c.note?` · “${esc(c.note)}”`:''}</span></div>
+      <span class="cline__sprice tnum">${money(c.price)}</span></div>`; }).join('')}</div>`:''}
+  </div>`;
+}
 function renderCart(){
-  const sub = S.cart.reduce((a,c)=>a+(+c.price||0),0);
+  const sub = ITEMS.reduce((a,i)=>a+i.price,0) + S.cart.reduce((a,c)=>a+(+c.price||0),0);
   const tax = sub - sub/1.22;
-  const svcRows = S.cart.map(c=>{ const n=byId[c.id]; return `<button class="cservice" data-act="edit-cart" data-id="${c.id}">
-      <span class="cservice__txt"><span class="cservice__name">${esc(n.name)}</span><span class="cservice__sub">${esc(pathText(n))}${n.sku?' · '+esc(n.sku):''}</span>${c.note?`<span class="cservice__note">“${esc(c.note)}”</span>`:''}</span>
-      <span class="cservice__price">${money(c.price)}</span><span class="cservice__chev">${I.chev}</span></button>`; }).join('');
   app.innerHTML = `
   ${toolbar({title:'Test User', dm:true, right:`<span class="tb-more" aria-label="More">${I.more}</span>`})}
   <div class="subhead"><div class="subhead__date"><span>${today.toLocaleDateString('en-US',{weekday:'long'})}</span><span>${dateLine(today)}</span></div><div class="pay">${money(sub)}</div></div>
   <div class="search"><label class="search__box">${I.search}<input placeholder="Enter or Scan barcode" aria-label="Enter or scan barcode"></label><span class="search__scan">${I.barcode}</span></div>
   <main class="cart-body">
-    <div class="cart-left"><div class="carry"><b>Carry Out</b><span>XY Retail Test</span></div></div>
+    <div class="cart-left"><div class="carry carry--lines">
+      <div class="carry__hd"><div class="carry__t"><b>Carry Out</b><span>XY Retail Test</span></div><span class="carry__n">${plural(ITEMS.length,'Item')}</span></div>
+      ${ITEMS.map(cartLine).join('')}
+    </div></div>
     <div class="cart-right">
-      <section class="csec"><div class="csec__label">Service</div>
-        ${S.cart.length?`<div class="cgroup cgroup--inset">${svcRows}<button class="clink" data-act="open-picker">Add or Edit Services</button></div>`:`<div class="cgroup"><button class="clink" data-act="open-picker">Add Service</button></div>`}</section>
+      <section class="csec"><div class="csec__label">Service</div><div class="cgroup"><button class="clink" data-act="open-items">Add Service</button></div></section>
       <section class="csec"><div class="csec__label">Notes</div><div class="cgroup"><button class="clink">Add Note</button></div></section>
       <section class="csec"><div class="csec__label">Discounts and Promos</div><div class="cgroup cgroup--inset">
         <div class="crow crow--link crow--h46">Coupon Discount</div>
@@ -701,9 +771,31 @@ function renderCart(){
   <div class="toast" id="toast" role="status" aria-live="polite"></div>`;
 }
 
+/* ================= SELECT ITEM (first step of Add Service) ================= */
+function openItems(){ S.items = ITEMS.map(i=>i.id); S.modal=null; S.screen='items'; render(); }   // POS: every item starts ticked
+function renderItems(){
+  const n=S.items.length, all=n===ITEMS.length;
+  const row = (it)=>{ const on=S.items.includes(it.id); return `<button class="irow ${on?'irow--on':''}" data-act="pick-item" data-id="${it.id}" role="checkbox" aria-checked="${on}">
+      <span class="check">${I.check}</span>${thumb(it.kind)}
+      <span class="cline__txt"><span class="cline__name">${esc(it.name)}</span><span class="cline__meta">UPC: ${it.upc} · Code: ${it.code}</span><span class="cline__meta">Qty: 1 · Assoc: ${esc(it.assoc)} · Tax Rate: 22%</span></span>
+      <span class="cline__price tnum">${money(it.price)}</span></button>`; };
+  app.innerHTML = `
+  ${toolbar({title:'Select Item', sub:'For the service', back:'Cart', backAct:'items-back', line:true, right: n?`<button class="tb-done" data-act="items-next">Next (${n})</button>`:''})}
+  <main class="ipage"><div class="ipage__in">
+    <div class="ipage__hd"><div class="phd__title">Which items is the service for?</div><div class="phd__path">Pick one or more. The services you choose next are added to each item.</div></div>
+    <div class="slabel">Items</div>
+    <div class="ilist">
+      <button class="irow irow--all ${all?'irow--on':''}" data-act="pick-all" role="checkbox" aria-checked="${all?'true':n?'mixed':'false'}"><span class="check">${all?I.check:n?'<i class="check__dash"></i>':I.check}</span><span class="irow__all">Select All</span></button>
+      ${ITEMS.map(row).join('')}
+    </div>
+  </div></main>
+  <div class="tray" id="tray" ${n?'':'hidden'}><div class="tray__sum"><div class="tray__n">${plural(n,'item')} selected</div><div class="tray__t">Next, choose the services</div></div><button class="btn-primary" data-act="items-next">Next</button></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>`;
+}
+
 /* ================= SELECT SERVICE ================= */
 function openPicker(){
-  S.draft = new Map(S.cart.map(c=>[c.id,{price:money(c.price),note:c.note}]));
+  S.draft = new Map();   // new services for the items picked on Select Item
   S.query=''; S.tried=false; S.modal=null; S.dir='';
   S.at = phone() ? ROOT : FAV;
   S.screen='picker'; render();
@@ -729,15 +821,15 @@ function renderPicker(){
   renderMenu(); renderChrome();
   if (S.modal) openModal(S.modal);
 }
-const commitLabel = () => S.cart.length ? 'Update Cart' : 'Add to Cart';
+const commitLabel = () => 'Add to Cart';
 const missing = () => [...S.draft.values()].filter(d=>!priceOk(d)).length;
 function renderChrome(){
   const n=S.draft.size;
   const r=document.getElementById('tbr');
-  if(r) r.innerHTML = (n || S.cart.length) ? `<button class="tb-done" data-act="done">${commitLabel()}${n?` (${n})`:''}</button>` : '';
+  if(r) r.innerHTML = n ? `<button class="tb-done" data-act="done">${commitLabel()}${n?` (${n})`:''}</button>` : '';
   const t=document.getElementById('tray'); if(!t) return;
   t.hidden = !n;
-  t.innerHTML = n ? `<div class="tray__sum"><div class="tray__n">${plural(n,'service')} selected</div><div class="tray__t tnum">${money(total())}${missing()?` · <span class="tray__warn">${missing()} need${missing()>1?'':'s'} a price</span>`:''}</div></div><button class="btn-ghost" data-act="review">Review</button>` : '';
+  t.innerHTML = n ? `<div class="tray__sum"><div class="tray__n">${plural(n,'service')} selected · for ${plural(S.items.length,'item')}</div><div class="tray__t tnum">${money(total())}${missing()?` · <span class="tray__warn">${missing()} need${missing()>1?'':'s'} a price</span>`:''}</div></div><button class="btn-ghost" data-act="review">Review</button>` : '';
   // rail counters
   document.querySelectorAll('[data-count]').forEach(el=>{ const g=byId[el.dataset.count]; el.outerHTML = countFor(g); });
 }
@@ -828,7 +920,7 @@ function body(){
 /* ================= dialogs ================= */
 function reviewHtml(){
   const ids=[...S.draft.keys()];
-  const editing = S.cart.length>0;
+  const editing = false;
   return `<div class="scrim" data-act="scrim"><div class="dialog review" role="dialog" aria-modal="true" aria-labelledby="dt">
     <div class="dialog__hd"><div class="dialog__t" id="dt">Selected Services</div><div class="dialog__help">Check the price and add a note for the workshop before adding to the cart.</div></div>
     <button class="dialog__x" data-act="close" aria-label="Close">${I.x24}</button>
@@ -849,7 +941,7 @@ function confirmHtml(){
   const n=S.draft.size;
   return `<div class="scrim" data-act="scrim"><div class="dialog confirm" role="alertdialog" aria-modal="true" aria-labelledby="ct" aria-describedby="cd">
     <div class="dialog__hd"><div class="dialog__t" id="ct">Discard changes?</div></div>
-    <div class="dialog__bd" id="cd">${S.cart.length?'Your changes to the services in this cart will be lost.':`${plural(n,'selected service')} won’t be added to the cart.`}</div>
+    <div class="dialog__bd" id="cd">${false?'':`${plural(n,'selected service')} won’t be added to the cart.`}</div>
     <div class="dialog__ft"><button class="btn-primary" data-act="close">Keep Selecting</button><button class="btn-text btn-text--red" data-act="discard">Discard</button></div>
   </div></div>`;
 }
@@ -877,9 +969,10 @@ function back(){
   const up = upTarget();
   if (up){ S.dir='back'; S.at=up; renderMenu(); return; }
   if (dirty()) { openModal('confirm'); return; }
-  exitPicker();
+  toItems();
 }
 function exitPicker(){ S.modal=null; S.screen='cart'; render(); }
+function toItems(){ S.modal=null; S.draft=new Map(); S.screen='items'; render(); }
 function toggle(id){
   const s=byId[id];
   if(S.draft.has(id)) S.draft.delete(id); else S.draft.set(id,{price:s.price!=null?money(s.price):'',note:''});
@@ -891,11 +984,13 @@ function commit(){
   if (miss.length){ S.tried=true; if(S.modal!=='review') openModal('review'); else refreshModal(); renderMenu();
     app.querySelector(`.scrim [data-f=price][data-id="${miss[0][0]}"]`)?.focus();
     toast(`Add a price for ${plural(miss.length,'service')}`); return; }
-  const prev=S.cart.length;
-  S.cart=[...S.draft.entries()].map(([id,d])=>({id,price:num(d.price),note:(d.note||'').trim()}));
+  const add=[...S.draft.entries()], its=S.items.slice();
+  for(const iid of its) for(const [id,d] of add){
+    const line={item:iid,id,price:num(d.price),note:(d.note||'').trim()};
+    const k=S.cart.findIndex(c=>c.item===iid&&c.id===id); if(k>=0) S.cart[k]=line; else S.cart.push(line);   // same service twice on one item: update it
+  }
   exitPicker();
-  const n=S.cart.length;
-  if(n) toast(prev?`Cart updated · ${plural(n,'service')}`:`${plural(n,'service')} added to the cart`); else if(prev) toast('Services removed from the cart');
+  toast(`${plural(add.length,'service')} added to ${its.length===1?itemById[its[0]].name:plural(its.length,'item')}`);
 }
 function scan(sku){
   const pool=SERVICES.filter(s=>s.sku&&!S.draft.has(s.id));
@@ -911,8 +1006,11 @@ let tt; function toast(m){ const t=document.getElementById('toast'); if(!t) retu
 app.addEventListener('click', e=>{
   const b=e.target.closest('[data-act]'); if(!b) return; const a=b.dataset.act, id=b.dataset.id;
   if(a==='scrim'){ if(e.target===b) closeModal(); return; }
-  if(a==='open-picker') openPicker();
-  else if(a==='edit-cart'){ openPicker(); openModal('review'); }
+  if(a==='open-items') openItems();
+  else if(a==='pick-item'){ S.items = S.items.includes(id) ? S.items.filter(x=>x!==id) : ITEMS.map(i=>i.id).filter(x=>x===id||S.items.includes(x)); renderItems(); app.querySelector(`[data-id="${id}"]`)?.focus(); }
+  else if(a==='pick-all'){ S.items = S.items.length===ITEMS.length ? [] : ITEMS.map(i=>i.id); renderItems(); app.querySelector('.irow--all')?.focus(); }
+  else if(a==='items-next'){ if(S.items.length) openPicker(); }
+  else if(a==='items-back') exitPicker();
   else if(a==='back') back();
   else if(a==='go') go(id);
   else if(a==='toggle') toggle(id);
@@ -920,7 +1018,7 @@ app.addEventListener('click', e=>{
   else if(a==='scan') scan();
   else if(a==='review') openModal('review');
   else if(a==='close') closeModal();
-  else if(a==='discard') exitPicker();
+  else if(a==='discard') toItems();
   else if(a==='remove'){ S.draft.delete(id); refreshModal(); renderChrome(); }
   else if(a==='clear'){ e.preventDefault(); setQuery(''); renderMenu(); document.getElementById('q')?.focus(); }
 });
@@ -948,15 +1046,15 @@ const MODE_KEY='sm-mode';
 let MODE = (()=>{ try{ return localStorage.getItem(MODE_KEY)==='qa'?'qa':'design'; }catch(e){ return 'design'; } })();
 function setMode(m){ MODE = m==='qa'?'qa':'design'; app.dataset.mode=MODE; try{ localStorage.setItem(MODE_KEY,MODE); }catch(e){}
   const h=document.getElementById('mode-hint'); if(h) h.textContent = MODE==='qa' ? 'Colours from the live POS (stylistdev).' : 'Colours from the Figma design.'; syncProto(); }
-function render(){ app.dataset.device=S.device; app.dataset.mode=MODE; if(S.screen==='cart') renderCart(); else renderPicker(); fit(); syncProto(); }
+function render(){ app.dataset.device=S.device; app.dataset.mode=MODE; if(S.screen==='cart') renderCart(); else if(S.screen==='items') renderItems(); else renderPicker(); fit(); syncProto(); }
 const proto=document.getElementById('proto');
 function syncProto(){ proto.querySelectorAll('[data-ctl=mode] button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===MODE)); }
 const svc = name => SERVICES.find(s=>s.name===name);
 const grp = path => { let n=ROOT; for(const p of path.split(' > ')) n=n.children.find(c=>c.name===p); return n; };
 const pick = (...names) => new Map(names.map(n=>{ const s=svc(n); return [s.id,{price:s.price!=null?money(s.price):'',note:''}]; }));
-const base = () => ({screen:'cart',cart:[],draft:new Map(),at:FAV,query:'',tried:false,modal:null,dir:''});
+const base = () => ({screen:'cart',cart:[],items:['i1'],draft:new Map(),at:FAV,query:'',tried:false,modal:null,dir:''});
 const SCEN = [
-  ['01','Cart · no services', ()=>({})],
+  ['01','Cart · items, no services', ()=>({})],
   ['02','Select Service · Frequently Used', ()=>({screen:'picker'})],
   ['03','Service selected · price & note', ()=>({screen:'picker', draft:pick('Hot Fix Application')})],
   ['04','Category · Co-Creation (level 2)', ()=>({screen:'picker', at:grp('Co-Creation')})],
@@ -969,7 +1067,11 @@ const SCEN = [
   ['11','Review sheet', ()=>({screen:'picker', draft:pick('Studs Application','Hot Fix Application'), modal:'review'})],
   ['12','Review · missing price error', ()=>{ const d=pick('Studs Application','Bag Hardware Replacement'); [...d.values()][1].price=''; return {screen:'picker', at:grp('Co-Creation > Application'), draft:d, tried:true, modal:'review'}; }],
   ['13','Discard changes?', ()=>({screen:'picker', draft:pick('Hot Fix Application','Resole'), modal:'confirm'})],
-  ['14','Cart · with services', ()=>({cart:[{id:svc('Studs Application').id,price:60,note:'Pick up Friday'},{id:svc('Hot Fix Application').id,price:svc('Hot Fix Application').price,note:''}]})],
+  ['14','Cart · services grouped under items', ()=>({cart:[{item:'i1',id:svc('Studs Application').id,price:60,note:'Pick up Friday'},{item:'i1',id:svc('Hot Fix Application').id,price:svc('Hot Fix Application').price,note:''},{item:'i3',id:svc('Complete Bag Cleaning').id,price:svc('Complete Bag Cleaning').price??80,note:''}]})],
+  ['15','Select Item · all items ticked', ()=>({screen:'items', items:ITEMS.map(i=>i.id)})],
+  ['16','Select Item · 2 of 3 ticked', ()=>({screen:'items', items:['i1','i2']})],
+  ['17','Select Service · for 2 items', ()=>({screen:'picker', items:['i1','i2'], draft:pick('Resole')})],
+  ['18','Cart · one service on 2 items', ()=>({cart:['i1','i2'].map(i=>({item:i,id:svc('Resole').id,price:svc('Resole').price??90,note:''}))})],
 ];
 document.getElementById('scenarios').innerHTML = SCEN.map(([k,t],i)=>`<button class="proto__sc" data-sc="${i}"><b>${k}</b>${t}</button>`).join('');
 proto.addEventListener('click', e=>{
