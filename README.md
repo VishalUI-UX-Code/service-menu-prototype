@@ -4,7 +4,10 @@ Clickable prototype of the Stylist POS **Add Service** flow, extended from 2 fix
 
 ## Current build (v5) — live link
 **https://service-menu-prototype.vishal-veigas.workers.dev** (open link for now, not indexed by search engines; setting a password turns the gate on).
-The published prototype is `v5-pos-type.html` (localhost:5204): 3 service cards per row with Price and Note on every card, the live POS type system and the POS system font. The gear button (bottom left) switches Tablet/Phone and jumps to 14 scenarios.
+The published prototype is `v5-pos-type.html` (localhost:5204): 3 service cards per row with Price and Note on every card, the live POS type system and the POS system font. The gear button (bottom left) switches the **Version** (Design | QA) and jumps to 14 scenarios.
+- **Design**: colours from the Figma design.
+- **QA**: the same flow, recoloured with the exact live POS colours (page #1d1d26, cards #24252d, bars #393a3d, labels #6d6d72, green #30d158, red #ff453a). The choice is remembered; `?mode=qa` opens QA directly.
+- **Locked design**: git tag `v5-design-lock`, local copy `v5-design-lock.html` (localhost:5206).
 
 ```bash
 npm run dev        # http://localhost:5204 (no password)

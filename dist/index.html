@@ -429,6 +429,58 @@ mark{background:rgba(64,156,255,.28);color:var(--white);border-radius:3px;paddin
 .confirm .dialog__bd{font-size:17px;line-height:23.8px;font-weight:300}
 .toast{font-size:14px;line-height:19.6px;font-weight:300}
 
+
+/* =====================================================================
+   QA version (settings → Version → QA): the same flow, recoloured with the exact
+   colours of the live Stylist POS (stylistdev, read from the production DOM, see v2/index.html):
+     page #1d1d26 · card #24252d · card line #3d3e43 · bar #393a3d · search #24262c / #24262b
+     divider rgba(200,199,204,.15) · field line #393939 · label #6d6d72 · tab #929292
+     check line #c7c7cc · blue #409cff · green #30d158 · red #ff453a · secondary text white 70%
+   Layout, sizes, type and behaviour are identical to the Design version.
+   ===================================================================== */
+#app[data-mode=qa]{
+  --bg:#1d1d26; --bar:#393a3d; --elev:#393a3d; --card:#24252d; --card-line:#3d3e43;
+  --line:rgba(200,199,204,.15); --line-15:rgba(200,199,204,.15); --field:#24252d; --field-line:#393939;
+  --text:#fff; --white:#fff; --text-2:#8e8e93; --text-3:rgba(255,255,255,.7); --label:#6d6d72;
+  --placeholder:#8e8e93; --price:rgba(255,255,255,.7); --subtitle:rgba(255,255,255,.7);
+  --check:#c7c7cc; --check-on:#409cff; --blue:#409cff; --blue-text:#409cff; --link:#409cff;
+  --green:#30d158; --red:#ff453a; --tray-line:rgba(200,199,204,.15); --btn-light:#409cff;
+  background:var(--bg);
+}
+/* bars: toolbar, cart header, tab bar, tray = POS bar */
+#app[data-mode=qa] .toolbar,#app[data-mode=qa] .subhead,#app[data-mode=qa] .tabbar,#app[data-mode=qa] .tray{background:#393a3d}
+#app[data-mode=qa] .subhead__date{color:#d1d1d6}
+/* search: POS search box + scan cell */
+#app[data-mode=qa] .search{background:#393a3d}
+#app[data-mode=qa] .search__box{background:#24262c;border-bottom-color:rgba(108,109,113,.3)}
+#app[data-mode=qa] .search__scan{background:#24262b;border-color:rgba(108,109,113,.3);border-bottom-color:#48484a}
+/* cards and lists = POS card */
+#app[data-mode=qa] .carry,#app[data-mode=qa] .cgroup{background:#24252d}
+#app[data-mode=qa] .list>[data-svc],#app[data-mode=qa] .list>button.row{background:#24252d;border-color:#3d3e43}
+#app[data-mode=qa] .list>[data-svc]:not(.sel):hover,#app[data-mode=qa] .list>button.row:hover{border-color:#5a5a5e}
+#app[data-mode=qa] .list>.sel{background:#24252d;border-color:transparent;box-shadow:inset 0 0 0 1.5px #409cff}
+#app[data-mode=qa] .sel .check{background:#393a3d;border:0}          /* POS checked box: bar fill, white tick */
+/* rail: POS left cards */
+#app[data-mode=qa] .rail{border-right-color:#3d3e43}
+#app[data-mode=qa] .ritem--on{background:#24252d}
+#app[data-mode=qa] .pill{background:#409cff;color:#fff}
+/* fields: POS inputs */
+#app[data-mode=qa] .fld__in,#app[data-mode=qa] .item .fld__in{background:#24252d;border-color:#393939}
+#app[data-mode=qa] .fld__in:focus{border-color:#5a5a5e}
+#app[data-mode=qa] .fld--err .fld__in{border-color:#ff453a}
+/* tab bar: POS tabs */
+#app[data-mode=qa] .tab{color:#929292}
+#app[data-mode=qa] .tab--on{color:#fff}
+/* buttons */
+#app[data-mode=qa] .btn-ghost{background:#24252d;border-color:#3d3e43}
+#app[data-mode=qa] .btn-primary{background:#409cff;color:#fff}
+/* dialogs */
+#app[data-mode=qa] .dialog{background:#24252d;outline-color:#3d3e43}
+#app[data-mode=qa] .dialog__ft{background:#393a3d}
+#app[data-mode=qa] .item{background:#1d1d26;border-color:#3d3e43}
+#app[data-mode=qa] .toast{background:#292930;border-color:#3d3e43}
+#app[data-mode=qa] mark{background:rgba(64,156,255,.28)}
+.proto__hint{margin:6px 4px 0;font-size:12px;line-height:16px;color:#8e8e93}
 /* ---------- phone (container ≤ 600px) – adapted from the desktop frames ---------- */
 @container app (max-width:600px){
   .toolbar{padding:10px 12px 10px 8px;gap:8px}
@@ -486,8 +538,9 @@ mark{background:rgba(64,156,255,.28);color:var(--white);border-radius:3px;paddin
 
 <div class="proto" id="proto">
   <div class="proto__panel" role="region" aria-label="Prototype controls">
-    <h4>Device</h4>
-    <div class="proto__seg" data-ctl="device"><button data-v="tablet" aria-pressed="true">Tablet</button><button data-v="phone" aria-pressed="false">Phone</button></div>
+    <h4>Version</h4>
+    <div class="proto__seg" data-ctl="mode"><button data-v="design" aria-pressed="true">Design</button><button data-v="qa" aria-pressed="false">QA</button></div>
+    <p class="proto__hint" id="mode-hint">Colours from the Figma design.</p>
     <h4>Jump to scenario</h4>
     <div id="scenarios"></div>
   </div>
@@ -2336,9 +2389,13 @@ app.addEventListener('keydown', e=>{
 
 /* ================= render + prototype scenarios ================= */
 function fit(){ app.style.transform = S.device==='phone' ? `scale(${Math.min(1,(innerHeight-40)/844,(innerWidth-40)/390)})` : ''; }
-function render(){ app.dataset.device=S.device; if(S.screen==='cart') renderCart(); else renderPicker(); fit(); syncProto(); }
+const MODE_KEY='sm-mode';
+let MODE = (()=>{ try{ return localStorage.getItem(MODE_KEY)==='qa'?'qa':'design'; }catch(e){ return 'design'; } })();
+function setMode(m){ MODE = m==='qa'?'qa':'design'; app.dataset.mode=MODE; try{ localStorage.setItem(MODE_KEY,MODE); }catch(e){}
+  const h=document.getElementById('mode-hint'); if(h) h.textContent = MODE==='qa' ? 'Colours from the live POS (stylistdev).' : 'Colours from the Figma design.'; syncProto(); }
+function render(){ app.dataset.device=S.device; app.dataset.mode=MODE; if(S.screen==='cart') renderCart(); else renderPicker(); fit(); syncProto(); }
 const proto=document.getElementById('proto');
-function syncProto(){ proto.querySelectorAll('[data-ctl=device] button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.device)); }
+function syncProto(){ proto.querySelectorAll('[data-ctl=mode] button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===MODE)); }
 const svc = name => SERVICES.find(s=>s.name===name);
 const grp = path => { let n=ROOT; for(const p of path.split(' > ')) n=n.children.find(c=>c.name===p); return n; };
 const pick = (...names) => new Map(names.map(n=>{ const s=svc(n); return [s.id,{price:s.price!=null?money(s.price):'',note:''}]; }));
@@ -2361,8 +2418,8 @@ const SCEN = [
 ];
 document.getElementById('scenarios').innerHTML = SCEN.map(([k,t],i)=>`<button class="proto__sc" data-sc="${i}"><b>${k}</b>${t}</button>`).join('');
 proto.addEventListener('click', e=>{
-  const seg=e.target.closest('[data-ctl=device] button'), ctl=e.target.closest('[data-ctl]')?.dataset.ctl, sc=e.target.closest('[data-sc]');
-  if(seg){ S.device=seg.dataset.v; app.dataset.device=S.device; if(phone()&&S.at===FAV&&S.screen==='picker') S.at=ROOT; if(!phone()&&S.at===ROOT) S.at=FAV; render(); return; }
+  const seg=e.target.closest('[data-ctl=mode] button'), ctl=e.target.closest('[data-ctl]')?.dataset.ctl, sc=e.target.closest('[data-sc]');
+  if(seg){ setMode(seg.dataset.v); return; } // same screen, new colours
   if(ctl==='toggle'){ proto.classList.toggle('proto--open'); proto.querySelector('.proto__fab').setAttribute('aria-expanded',proto.classList.contains('proto--open')); }
   if(sc){ proto.classList.remove('proto--open'); proto.querySelector('.proto__fab').setAttribute('aria-expanded','false'); const st=Object.assign(base(), SCEN[+sc.dataset.sc][2]()); const dev=S.device; Object.assign(S, st, {device:dev});
     app.dataset.device=dev; if(phone() && S.at===FAV && S.screen==='picker' && !S.modal) S.at=ROOT; render(); }
@@ -2371,8 +2428,9 @@ addEventListener('resize', fit);
 document.addEventListener('click', e=>{ if(!proto.contains(e.target) && proto.classList.contains('proto--open')){ proto.classList.remove('proto--open'); proto.querySelector('.proto__fab').setAttribute('aria-expanded','false'); } });
 const qp=new URLSearchParams(location.search);
 if(qp.has('embed')) proto.style.display='none';
+if(qp.has('mode')) MODE = qp.get('mode')==='qa' ? 'qa' : 'design';
 if(qp.has('sc')){ const st=Object.assign(base(), SCEN[+qp.get('sc')][2]()); Object.assign(S, st); }
-render();
+render(); setMode(MODE);
 })();
 </script>
 </body>
