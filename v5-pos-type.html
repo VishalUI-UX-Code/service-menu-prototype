@@ -351,6 +351,11 @@ mark{background:rgba(64,156,255,.28);color:var(--white);border-radius:3px;paddin
   .list>button.row>.tile{display:none}
 }
 @container app (max-width:600px){ .edit--preview{display:none} }
+/* Review pop-up: fixed 940px tall (fits shorter screens with 32px top/bottom); the list scrolls, footer stays at the bottom */
+@container app (min-width:601px){
+  .dialog.review{height:min(940px,calc(100% - 64px));max-height:none}
+  .dialog.review .dialog__bd{flex:1 1 auto;min-height:0;overflow:auto}
+}
 /* scrollbars hidden everywhere; content still scrolls (trackpad, wheel, touch) */
 .pane__scroll,.rail,.cart-body,.dialog__bd{scrollbar-width:none;-ms-overflow-style:none}
 .pane__scroll::-webkit-scrollbar,.rail::-webkit-scrollbar,.cart-body::-webkit-scrollbar,.dialog__bd::-webkit-scrollbar{display:none}
