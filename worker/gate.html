@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>XY Retail · Service Menu</title>
+  <!-- Password screen: same as the add-ons flow gate. Served by worker/index.js; plain HTML and CSS, no script. -->
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body { display: flex; align-items: center; justify-content: center; padding: 24px; background: #fff; color: #000;
+      font-family: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    main { width: 100%; max-width: 340px; }
+    h1 { margin: 0 0 22px; font-size: 14px; line-height: 18px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; }
+    p { margin: 0 0 26px; font-size: 13px; line-height: 15px; color: #555; }
+    form { display: flex; flex-direction: column; gap: 14px; }
+    label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    input { width: 100%; height: 54px; padding: 0 16px; border: 0; border-radius: 3px; background: #f1f1f1; color: #000; font: inherit; font-size: 16px; outline: 2px solid transparent; outline-offset: 0; }
+    input::placeholder { color: #767676; }
+    input:focus { outline-color: #000; }
+    input[aria-invalid="true"] { outline-color: #c62828; }
+    button { width: 100%; height: 54px; border: 0; border-radius: 3px; background: #000; color: #fff; font: inherit; font-size: 14px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
+    button:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+    .error { margin: -4px 0 0; color: #c62828; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>XY Retail - Service Menu</h1>
+    <p>Enter the password shared with you to explore the multi-level service menu.</p>
+    <form method="post" action="/unlock" autocomplete="off">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" placeholder="Password" required autofocus autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="current-password" data-invalid>
+      <!-- @error -->
+      <button type="submit">Continue</button>
+    </form>
+  </main>
+</body>
+</html>

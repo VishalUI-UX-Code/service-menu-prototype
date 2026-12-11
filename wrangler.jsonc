@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "service-menu-prototype",
+  "compatibility_date": "2026-11-10",
+  // Password gate: every request runs worker/index.js first; dist/ is only served after the password check.
+  "main": "worker/index.js",
+  "assets": { "directory": "dist", "binding": "ASSETS", "run_worker_first": true },
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": false }],
+  "workers_dev": true,
+  "observability": { "enabled": true }
+  // GATE_PASSWORD is a Cloudflare secret (npx wrangler secret put GATE_PASSWORD), never in the repository.
+}

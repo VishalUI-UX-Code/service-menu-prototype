@@ -1,0 +1,2371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>XY Retail · Service Menu</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+/* ------------------------------------------------------------------
+   1:1 with Figma section "Service Menu - Multi-level (XYPOS-2200)"
+   (frames 01 Cart, 02 Select Service, 03 Co-Creation › Application, 06 Review sheet).
+   Every colour, size, padding, gap, radius and type value below is read from the Figma nodes.
+   Figma letter-spacing is in % of font size → written here in em.
+   ------------------------------------------------------------------ */
+:root{
+  --bg:#0a0a0a;                 /* frame fill */
+  --bar:#171717;                /* Toolbar, subheader, search row, cart cards, dialog footer */
+  --elev:#262626;               /* Bottom Nav Bar, Selection Tray, Dialog, active rail item */
+  --line:rgba(255,255,255,.1);  /* every hairline / stroke */
+  --line-15:rgba(255,255,255,.15);
+  --field:rgba(255,255,255,.05);
+  --overlay:rgba(255,255,255,.08);
+  --text:#fafafa;
+  --white:#ffffff;
+  --text-2:#a3a3a3;
+  --text-3:#98989f;
+  --label:rgba(163,163,163,.6);
+  --placeholder:#6d6d72;
+  --price:#d1d1d6;
+  --subtitle:#c6c6c6;
+  --check:#7c7c80;
+  --check-on:#409cff;
+  --blue-text:#007bff;          /* "Back" label, active tab */
+  --blue:#3b82f6;               /* back chevron, Done */
+  --link:#3395ff;               /* cart links */
+  --green:#34c759;
+  --red:#ff6961;
+  --tray-line:#626366;
+  --btn-light:#e5e5e5;
+  /* POS font (Framework7 iOS theme on the live Stylist POS): the system font stack, everywhere */
+  --sf:-apple-system, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Ubuntu, sans-serif;
+  --dm:var(--sf);    /* was DM Sans (Figma) */
+  --mono:var(--sf);  /* was DM Mono (Figma) – prices use tabular figures instead */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000}
+body{font-family:var(--sf);color:var(--text);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+input{font:inherit;color:inherit;background:none;border:0;outline:none;min-width:0}
+input::placeholder{color:var(--placeholder)}
+:focus-visible{outline:2px solid var(--check-on);outline-offset:2px;border-radius:6px}
+input:focus-visible{outline:none}
+.tnum{font-variant-numeric:tabular-nums}
+
+/* ---------- device frame ---------- */
+#app{position:relative;width:100vw;height:100vh;background:var(--bg);overflow:hidden;display:flex;flex-direction:column;container-type:inline-size;container-name:app}
+#app[data-device=phone]{width:390px;height:844px;border-radius:44px;box-shadow:0 0 0 10px #000,0 0 0 11px #333,0 30px 80px rgba(0,0,0,.6);transform-origin:center}
+
+/* ---------- Toolbar: 56px, p10 16 10 21 ---------- */
+.toolbar{flex:none;height:56px;padding:10px 16px 10px 21px;background:var(--bar);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px}
+.toolbar--line{height:57px;border-bottom:1px solid var(--line)}
+.tb-back{display:flex;align-items:center;gap:4px;height:24px;padding-right:16px;justify-self:start}
+.tb-back svg{width:24px;height:24px;color:var(--blue)}
+.tb-back span{font-size:17px;line-height:22px;letter-spacing:-.0043em;color:var(--blue-text)}
+.tb-center{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.tb-title{font-size:16px;line-height:20px;font-weight:600;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tb-title--dm{font-family:var(--dm);font-weight:500;line-height:22px;color:var(--text)}
+.tb-sub{font-size:12px;line-height:13px;font-weight:300;letter-spacing:.004em;color:var(--subtitle)}
+.tb-right{justify-self:end;display:flex;align-items:center}
+.tb-done{color:var(--blue);font-size:15px;line-height:22px;font-weight:500;padding-left:12px}
+.tb-more{width:56px;height:32px;padding:0 12px;display:flex;align-items:center;justify-content:center;color:var(--text);margin-right:5px}
+.tb-more svg{width:32px;height:32px;flex:none}
+
+/* ---------- Search row: 51px ---------- */
+.search{flex:none;display:flex;height:51px;background:var(--bar)}
+.search__box{flex:1;display:flex;align-items:center;gap:8px;padding:0 21px 0 24px;min-width:0;cursor:text;border-bottom:1px solid var(--line)}
+.search__box svg{flex:none;width:18px;height:18px;color:var(--text-2)}
+.search__box input{flex:1;font-family:var(--dm);font-size:14px;line-height:18px;height:100%;color:var(--text)}
+.search__box input::placeholder{color:var(--text-2)}
+.search__clear{flex:none;color:var(--blue);font-size:15px;padding:0 4px;height:100%}
+.search__clear[hidden]{display:none}
+.search__scan{flex:none;width:80px;border-left:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--text)}
+.search__scan svg{width:24px;height:24px}
+
+/* ---------- 01 CART ---------- */
+.subhead{flex:none;height:63px;padding:0 24px 16px;background:var(--bar);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:24px;font-family:var(--dm)}
+.subhead__date{font-size:14px;line-height:18px;display:flex;flex-direction:column;gap:4px;color:var(--text)}
+.pay{height:46px;padding:12px 20px;border-radius:12px;background:var(--green);font-family:var(--mono);font-weight:500;font-size:21px;line-height:22px;color:var(--text);white-space:nowrap}
+.cart-body{flex:1;overflow:auto;display:flex;justify-content:space-between;padding-top:16px}
+.cart-left{flex:1 1 auto;min-width:0;padding-left:24px}
+.carry{background:var(--bar);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.carry b{font-weight:400;font-size:16px;line-height:19px;color:var(--text)}
+.carry span{font-size:14px;line-height:17px;color:var(--text-2)}
+.cart-right{flex:0 0 760px;max-width:52.8%;display:flex;flex-direction:column;gap:24px}
+.csec{display:flex;flex-direction:column;gap:6px;padding:0 24px 0 20px}
+.csec--last{padding-bottom:16px}
+.csec__label{padding:0 16px;font-family:var(--dm);font-size:14px;line-height:18px;letter-spacing:.008em;text-transform:uppercase;color:var(--label)}
+.cgroup{background:var(--bar);border-radius:8px;overflow:hidden}
+.cgroup--inset{padding-left:16px}
+.clink{display:flex;align-items:center;width:100%;height:44px;padding:12px 20px;font-family:var(--dm);font-size:16px;line-height:20px;color:var(--link)}
+.crow{display:flex;align-items:center;justify-content:space-between;height:48px;padding:14px 16px 14px 0;border-bottom:.33px solid var(--line);font-family:var(--dm);font-size:16px;line-height:20px;color:var(--text)}
+.crow:last-child{border-bottom:0}
+.crow--link{color:var(--link);padding:12px 16px 12px 0}
+.crow--h46{height:46px}
+.crow .val{font-family:var(--mono)}
+.crow--muted{height:50px;font-family:var(--mono);color:var(--label)}
+.crow svg{color:var(--text-2);width:31px;height:24px}
+.cselect{display:flex;align-items:center;justify-content:space-between;width:100%;height:44px;padding:11px 16px 11px 0;font-family:var(--dm);font-size:16px;line-height:22px;color:var(--text)}
+.cselect svg{width:20px;height:20px}
+/* service line in cart – not in Figma; built from the cart row + service row tokens */
+.cservice{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px 12px 0;border-bottom:.33px solid var(--line);text-align:left}
+.cservice__txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cservice__name{font-size:16px;line-height:20px;color:var(--white)}
+.cservice__sub{font-size:13px;line-height:18px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cservice__note{font-size:13px;line-height:18px;color:var(--placeholder)}
+.cservice__price{font-family:var(--mono);font-size:16px;line-height:20px;color:var(--text)}
+.cservice__chev{color:var(--placeholder)}
+.cgroup--inset .clink{padding-left:4px}
+
+/* Bottom Nav Bar: 68px #262626, items p14 24, gap 64, 80px tabs */
+.tabbar{flex:none;height:68px;background:var(--elev);display:flex;justify-content:center;align-items:center;padding:14px 24px}
+.tabbar__in{display:flex;gap:64px;align-items:flex-end}
+.tab{width:80px;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:var(--dm);font-size:12px;line-height:15px;color:var(--text-2)}
+.tab svg{width:24px;height:24px}
+.tab--on{color:var(--blue-text);font-weight:500}
+
+/* ---------- 02/03 SELECT SERVICE ---------- */
+.menu{flex:1;min-height:0;display:flex}
+.rail{flex:0 0 320px;border-right:1px solid var(--line);padding:16px 12px 24px 16px;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.ritem{display:flex;align-items:center;justify-content:space-between;gap:12px;height:52px;padding:8px 12px;border-radius:10px;width:100%;flex:none}
+.ritem--on{background:var(--elev)}
+.ritem__l{display:flex;align-items:center;gap:12px;min-width:0}
+.tile{flex:none;width:32px;height:32px;border-radius:8px;background:var(--overlay);display:flex;align-items:center;justify-content:center;color:var(--white)}
+.tile svg{width:20px;height:20px}
+.ritem__name{font-size:16px;line-height:22px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Figma 09: rail count sits in the same 22px box as the pill — SF Medium 13/22 #98989f, 0 7px */
+.ritem__n{min-width:22px;height:22px;padding:0 7px;font-size:13px;line-height:22px;font-weight:500;color:var(--text-3);text-align:center}
+.pill{min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:var(--check-on);color:var(--white);font-size:13px;line-height:22px;font-weight:600;text-align:center}
+.ritem .pill{font-weight:500}
+
+.pane{flex:1;min-width:0;display:flex;flex-direction:column}
+.pane__scroll{flex:1;overflow:auto;padding:16px 0 24px}
+.phd{display:flex;flex-direction:column;gap:6px;padding:0 20px 4px;margin-bottom:6px}
+.phd--search{margin-bottom:0} /* Figma 09: no gap between Results header and list */
+.phd__title{font-size:20px;line-height:24px;font-weight:600;letter-spacing:.002em;color:var(--text)}
+.phd__path{font-size:12px;line-height:18px;color:var(--text-2);display:flex;flex-wrap:wrap;align-items:center;gap:0 4px}
+.crumb{color:var(--link);font-size:12px;line-height:18px;padding:0}
+.crumb-sep{color:var(--placeholder)}
+/* Frame 02: rows full width of the pane (0 left, 24 right). Frame 03 (a row selected): list inset 20 / 20. */
+.list{padding:0 24px 0 0}
+.list--sel{padding:0 20px}
+.slabel{padding:18px 16px 6px;font-family:var(--dm);font-size:14px;line-height:18px;letter-spacing:.008em;text-transform:uppercase;color:var(--label)}
+
+/* Row: 70px, p12 24 12 16, gap 12, 1px bottom white@10% */
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:70px;padding:12px 24px 12px 16px;border-bottom:1px solid var(--line);text-align:left}
+.check{flex:none;width:24px;height:24px;border-radius:12px;border:1.5px solid var(--check);display:flex;align-items:center;justify-content:center}
+.check svg{width:16px;height:16px;opacity:0}
+.row__txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.row__name{font-size:16px;line-height:20px;color:var(--white)}
+.row__sub{font-size:14px;line-height:19px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row__sub--todo{color:var(--placeholder)}
+.row__price{flex:none;font-size:16px;line-height:22px;color:var(--price)}
+.row__price--none{color:var(--placeholder)}
+.row__chev{flex:none;color:var(--text-3);display:flex}
+mark{background:rgba(64,156,255,.28);color:var(--white);border-radius:3px;padding:0 1px}
+
+/* Selected Row: white@8% r10, p12 24 16 16, gap 12 → 153px */
+.sel{background:var(--overlay);border-radius:10px;padding:12px 24px 16px 16px;display:flex;flex-direction:column;gap:12px}
+/* consecutive selected cards: keep them visually separate (8px), single card stays 1:1 with frame 03 */
+.sel + .sel{margin-top:8px}
+.sel .row{min-height:45px;padding:0;border:0}
+.sel .check{background:var(--check-on);border:0}
+.sel .check svg{opacity:1}
+.edit{display:flex;gap:20px;padding-left:32px}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld--price{flex:0 0 180px}
+.fld--note{flex:1;min-width:0}
+.fld__l{font-size:12px;line-height:16px;color:var(--text-3)}
+.fld__in{height:48px;padding:0 12px;border-radius:10px;background:var(--field);border:1px solid var(--line);font-size:16px;line-height:22px;color:var(--white);width:100%}
+.fld--note .fld__in{font-size:14px}
+.fld__in:focus{border-color:var(--check-on)}
+.fld--err .fld__in{border-color:var(--red)}
+.ferr{color:var(--red);font-size:13px;line-height:18px;padding-left:32px;margin-top:-4px}
+.fhint{color:var(--placeholder);font-size:13px;line-height:18px;padding-left:32px;margin-top:-4px}
+
+.empty{padding:64px 20px;text-align:center;color:var(--text-2);font-size:14px;line-height:20px}
+.empty b{display:block;color:var(--text);font-size:17px;font-weight:600;margin-bottom:6px}
+
+/* SM/Selection Tray: 68px #262626, top .5 #626366, p14 24 */
+.tray{flex:none;height:68px;background:var(--elev);border-top:.5px solid var(--tray-line);display:flex;align-items:center;gap:12px;padding:14px 24px}
+.tray[hidden]{display:none}
+.tray__sum{flex:1;display:flex;flex-direction:column}
+.tray__n{font-size:16px;line-height:22px;font-weight:600;color:var(--text)}
+.tray__t{font-size:14px;line-height:18px;color:var(--text-2)}
+.btn-ghost{height:36px;padding:8px 16px;border-radius:8px;background:var(--elev);border:1px solid var(--line);font-size:14px;line-height:20px;font-weight:600;color:var(--text)}
+
+/* ---------- 06 Review dialog: 820, #262626, r12 ---------- */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:20;animation:fade .18s ease-out}
+.dialog{width:820px;max-width:calc(100% - 48px);max-height:calc(100% - 64px);display:flex;flex-direction:column;background:var(--elev);outline:1px solid var(--line);outline-offset:-1px;border-radius:12px;box-shadow:0 4px 6px rgba(0,0,0,.1),0 10px 15px rgba(0,0,0,.1);position:relative;animation:pop .2s cubic-bezier(.2,.8,.2,1)}
+.dialog__hd{flex:none;padding:24px 64px 16px 24px;box-shadow:inset 0 -1px 0 var(--line);display:flex;flex-direction:column;gap:4px;font-family:var(--dm)}
+.dialog__t{font-size:18px;line-height:28px;font-weight:600;color:var(--text)}
+.dialog__help{font-size:14px;line-height:20px;color:var(--text-2)}
+.dialog__x{position:absolute;right:14px;top:16px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--text)}
+.dialog__x svg{width:24px;height:24px}
+.dialog__bd{flex:1;min-height:0;overflow:auto;padding:16px 24px 16px;display:flex;flex-direction:column;gap:14px}
+.review .dialog__bd{min-height:min(452px,50vh)}
+.dialog__ft{flex:none;height:80px;padding:20px 24px;background:var(--bar);box-shadow:inset 0 1px 0 var(--line);border-radius:0 0 12px 12px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.dialog__n{font-size:17px;line-height:22px;font-weight:600;color:var(--white)}
+.dialog__tot{font-size:13px;line-height:18px;color:var(--text-3)}
+.btn-primary{height:40px;padding:8px 14px;border-radius:8px;background:var(--btn-light);color:var(--bar);font-family:var(--dm);font-weight:500;font-size:14px;line-height:20px;white-space:nowrap}
+.btn-text{height:40px;padding:8px 14px;border-radius:8px;font-family:var(--dm);font-weight:500;font-size:14px;color:var(--text)}
+.btn-text--red{color:var(--red)}
+/* Selected Item: white@5%, 1px white@10%, r10 */
+.item{background:var(--field);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;gap:8px;flex:none}
+.item__hd{display:flex;align-items:center;gap:12px;padding:10px 6px 4px 16px}
+.item__txt{flex:1;min-width:0;display:flex;flex-direction:column}
+.item__name{font-size:17px;line-height:22px;font-weight:500;color:var(--white)}
+.item__sub{font-size:13px;line-height:18px;color:var(--text-3)}
+.item__rm{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--text-3)}
+.item__rm svg{width:18px;height:18px}
+.item .edit{padding:0 16px 14px;gap:10px}
+.item .fld--price{flex:0 0 150px}
+.item .fld__in{height:44px;font-size:17px;border-color:var(--line-15)}
+.item .fld--note .fld__in{font-size:17px}
+.item .fld--err .fld__in{border-color:var(--red)}
+/* error variant (second item in frame 06) */
+.item--err{gap:0}
+.item--err .item__hd{padding-top:8px}
+.item--err .edit{padding-bottom:6px}
+.item .ferr{padding:0 0 14px 16px;margin:0}
+.item .fhint{padding:0 0 14px 16px;margin:-6px 0 0}
+.confirm{width:440px}
+.confirm .dialog__bd{padding:20px 24px;color:var(--text-2);font-size:15px;line-height:21px}
+
+/* toast */
+.toast{position:absolute;left:50%;bottom:92px;transform:translate(-50%,16px);opacity:0;pointer-events:none;background:var(--elev);border:1px solid var(--line);color:var(--text);font-size:14px;line-height:20px;padding:10px 16px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.45);transition:opacity .2s,transform .2s;z-index:30;width:max-content;max-width:90%}
+.toast--on{opacity:1;transform:translate(-50%,0)}
+
+@keyframes fade{from{opacity:0}}
+@keyframes pop{from{opacity:0;transform:scale(.97) translateY(8px)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(24px)}}
+@keyframes slideBack{from{opacity:0;transform:translateX(-24px)}}
+@keyframes checkPop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.anim-fwd{animation:slideIn .22s ease-out}
+.anim-back{animation:slideBack .22s ease-out}
+.sel .check{animation:checkPop .22s ease-out}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+
+/* =====================================================================
+   v5 · POS type scale + design-review fixes (layered over the v4 Figma build)
+   Live POS (stylistdev, Framework7) type principle, measured from production:
+     17/24  primary  – row names, links, toolbar, card titles
+     16     inputs   – price / note fields
+     14/20  secondary – SKU & path, prices, search, breadcrumbs, errors
+     13/18  labels   – uppercase section labels, field labels, tab labels (floor: nothing below 13)
+     24     pay amount
+   ===================================================================== */
+:root{
+  --blue:#409cff;--blue-text:#409cff;--link:#409cff;   /* one POS blue; #007bff failed AA on #262626 */
+  --placeholder:#8e8e93;                                /* was #6d6d72 (3.3:1) → 5.9:1 */
+  --label:#8e8e93;                                      /* was #a3a3a3@60% (3.4:1) */
+}
+/* toolbar – 44px tap targets */
+.tb-back{height:44px}
+.tb-back span{font-size:17px;line-height:24px}
+.tb-title,.tb-title--dm{font-size:17px;line-height:22px}
+.tb-sub{font-size:13px;line-height:16px;font-weight:400}
+.tb-done{height:44px;display:flex;align-items:center;font-size:17px;line-height:24px;font-weight:600}
+/* search */
+.search__box input{font-size:14px;line-height:20px}
+.search__clear{font-size:14px}
+/* cart */
+.subhead__date{font-size:14px;line-height:20px;gap:2px}
+.pay{font-size:24px;line-height:22px}
+.carry b{font-size:17px;line-height:24px}
+.carry span{font-size:14px;line-height:20px}
+.csec__label,.slabel{font-size:13px;line-height:18px;letter-spacing:.5px;color:var(--label)}
+.clink,.crow,.cselect{font-size:17px;line-height:24px}
+.crow--muted{font-size:14px;line-height:20px;color:var(--label)}
+.cservice__name,.cservice__price{font-size:17px;line-height:24px}
+.cservice__sub,.cservice__note{font-size:14px;line-height:20px}
+.cservice__note{color:var(--label)}
+.tab{font-size:13px;line-height:16px}
+/* rail */
+.ritem__name{font-size:17px;line-height:24px}
+.ritem__n,.pill{font-size:14px;line-height:22px}
+.pill{color:#0a0a0a;font-weight:600}                   /* white on #409cff was 2.8:1 → 7.6:1 */
+.ritem .pill{font-weight:600}
+.ritem__cnt{display:flex;align-items:center;gap:2px}  /* selected pill + total, e.g. (1) 12 */
+/* pane header + breadcrumbs */
+.phd__title{font-size:17px;line-height:24px;font-weight:600}
+.phd__path{font-size:14px;line-height:20px}
+.crumb{font-size:14px;line-height:20px;position:relative}
+.crumb::after{content:'';position:absolute;inset:-12px -4px}   /* 44px hit area */
+/* rows */
+.row__txt{gap:2px}
+.row__name{font-size:17px;line-height:24px}
+.row__sub{font-size:14px;line-height:20px}
+.row__price{font-size:14px;line-height:20px}
+.sel .row{min-height:46px}
+.fld__l{font-size:13px;line-height:18px}
+.fld__in,.fld--note .fld__in{font-size:16px}
+.ferr,.fhint{font-size:14px;line-height:20px}
+.empty{font-size:14px}
+.empty b{font-size:17px;line-height:24px}
+/* tray */
+.tray__n{font-size:17px;line-height:24px}
+.tray__t{font-size:14px;line-height:20px;color:var(--price)}
+.tray__warn{color:var(--red)}
+.btn-ghost{height:44px;padding:0 20px;font-size:17px;line-height:24px}
+/* dialogs */
+.dialog__t{font-size:17px;line-height:24px}
+.dialog__help{font-size:14px;line-height:20px}
+.dialog__n{font-size:17px;line-height:24px}
+.dialog__tot{font-size:14px;line-height:20px}
+.btn-primary,.btn-text{height:44px;padding:0 20px;font-size:17px;line-height:24px}
+.item__name{font-size:17px;line-height:24px}
+.item__sub{font-size:14px;line-height:20px}
+.item .fld__in,.item .fld--note .fld__in{font-size:16px}
+.confirm .dialog__bd{font-size:17px;line-height:24px}
+.review .dialog__bd{min-height:0}                      /* fit content instead of 452px */
+/* cards fill the full pane width at every screen size (3 per row) */
+
+
+/* =====================================================================
+   v5 · Service cards (tablet/desktop) – designer's Figma setup (frames 02 / 04):
+   3 cards per row, 14px gaps, checkbox beside name + SKU, Price & Note on every card.
+   Phone (≤600px container) keeps the row list; fields only on selected rows.
+   ===================================================================== */
+@container app (min-width:601px){
+  .list,.list--sel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start;padding:4px 24px 0 20px}
+  .list>.slabel{grid-column:1/-1;padding:0 4px}
+  /* service card (unselected + selected share the footprint) */
+  .list>[data-svc]{display:flex;flex-direction:column;gap:16px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--bar);transition:border-color .15s,background .15s}
+  .list>[data-svc]:not(.sel):hover{border-color:rgba(255,255,255,.2)}
+  .list>.sel{margin:0;border-color:transparent;background:rgba(64,156,255,.08);box-shadow:inset 0 0 0 1.5px var(--check-on)}
+  .list>[data-svc]>.row{display:flex;align-items:flex-start;gap:16px;min-height:0;padding:0;border:0;background:none}
+  .list>[data-svc]>.row .row__txt{gap:4px}
+  .list>[data-svc]>.row .row__name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .list>[data-svc]>.row .row__price{display:none}
+  .list>[data-svc] .edit{flex-direction:column;gap:16px;padding-left:0}
+  .list>.sel .edit{gap:12px}
+  .list>[data-svc] .fld--price{flex:none}
+  .list>[data-svc] .fld__in{height:44px}
+  .list>[data-svc] .ferr,.list>[data-svc] .fhint{padding-left:0;margin-top:-4px}
+  /* sub-category card */
+  .list>button.row{display:flex;align-items:flex-start;gap:8px;min-height:88px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--bar);transition:border-color .15s}
+  .list>button.row:hover{border-color:rgba(255,255,255,.2)}
+  .list>button.row>.row__txt{flex:1;gap:4px}
+  .list>button.row>.row__chev{height:24px;align-items:center}
+  .list>button.row>.tile{display:none}
+}
+@container app (max-width:600px){ .edit--preview{display:none} }
+
+/* =====================================================================
+   v5 · POS type system – matched to the live Stylist POS (stylistdev, Framework7 iOS),
+   values read from the production DOM (recorded in v2 / index.html):
+     default text ......... 14 / 19.6 (1.4)  Light 300
+     list items & links ... 17 / 23.8        Light 300
+     names & card titles .. 17 / 23.8        Regular 400   (service names UPPERCASE)
+     secondary / SKU ...... 14 / 19.6        Light 300, +0.3px tracking
+     section labels ....... 13 / 13          Light 300, UPPERCASE
+     inputs ............... 16               Regular 400 (placeholder 300)
+     navbar title ......... 17 / 22.1        Light 300, +1.3px tracking
+     navbar subtitle, tabs  10 / 14          Light 300
+     pay amount ........... 24               Light 300
+   ===================================================================== */
+#app{font-weight:300}
+.pay,.crow .val,.cservice__price,.row__price,.tray__t,.dialog__tot,.fld__in{font-variant-numeric:tabular-nums}
+#app input{font-weight:400}
+#app input::placeholder{font-weight:300}
+/* toolbar */
+.tb-back span,.tb-done{font-weight:300;letter-spacing:0;line-height:23.8px}
+.tb-title{font-weight:300;letter-spacing:1.3px;line-height:22.1px}
+.tb-title--dm{letter-spacing:0}                                  /* POS: customer name in the cart navbar has no tracking */
+.tb-sub{font-size:10px;line-height:14px;font-weight:300;letter-spacing:0}
+/* search */
+.search__box input{line-height:19.6px}
+.search__clear{font-weight:300}
+/* cart */
+.subhead__date{font-size:14px;line-height:19.6px;font-weight:300;color:var(--price)}
+.pay{font-size:24px;font-weight:300}
+.carry b{font-size:17px;line-height:23.8px;font-weight:400}
+.carry span{font-size:14px;line-height:19.6px;letter-spacing:.3px}
+.csec__label,.slabel{font-size:13px;line-height:13px;letter-spacing:0;font-weight:300}
+.clink,.crow,.cselect,.crow .val{font-size:17px;line-height:23.8px;font-weight:300}
+.crow--muted{font-size:14px;line-height:19.6px}
+.cservice__name,.cservice__price{font-size:17px;line-height:23.8px;font-weight:300}
+.cservice__sub{font-size:14px;line-height:19.6px;letter-spacing:.3px}
+.cservice__note{font-size:14px;line-height:19.6px;color:var(--price)}
+.tab,.tab--on{font-size:10px;line-height:14px;font-weight:300}
+/* rail */
+.ritem__name{font-size:17px;line-height:23.8px;font-weight:300}
+.ritem__n{font-weight:300}
+.pill,.ritem .pill{font-weight:400}
+/* pane header */
+.phd__title{font-size:17px;line-height:23.8px;font-weight:400;letter-spacing:0}
+.phd__path,.crumb,.crumb-sep{font-size:14px;line-height:19.6px;font-weight:300}
+/* service cards / rows */
+.row__name{font-size:17px;line-height:23.8px;font-weight:400;text-transform:uppercase}
+.list>button.row .row__name,.cats .row__name{font-weight:300;text-transform:none}   /* POS group names: 17 Light, no caps */
+.row__sub{font-size:14px;line-height:19.6px;letter-spacing:.3px}
+.row__price{font-size:14px;line-height:19.6px}
+.fld__l{font-size:13px;line-height:18px;font-weight:300}
+.fld__in,.fld--note .fld__in,.item .fld__in{font-size:16px;font-weight:400}
+.ferr,.fhint{font-size:14px;line-height:19.6px;font-weight:300}
+.empty{font-size:14px;line-height:19.6px}
+.empty b{font-size:17px;line-height:23.8px;font-weight:300}
+/* tray */
+.tray__n{font-size:17px;line-height:23.8px;font-weight:400}
+.tray__t{font-size:14px;line-height:19.6px;font-weight:300}
+.btn-ghost,.btn-primary,.btn-text{font-size:17px;line-height:23.8px;font-weight:400}
+/* dialogs */
+.dialog__t{font-size:17px;line-height:23.8px;font-weight:400}
+.dialog__help{font-size:14px;line-height:19.6px;font-weight:300}
+.item__name{font-size:17px;line-height:23.8px;font-weight:400;text-transform:uppercase}
+.item__sub{font-size:14px;line-height:19.6px;letter-spacing:.3px}
+.dialog__n{font-size:17px;line-height:23.8px;font-weight:400}
+.dialog__tot{font-size:14px;line-height:19.6px}
+.confirm .dialog__bd{font-size:17px;line-height:23.8px;font-weight:300}
+.toast{font-size:14px;line-height:19.6px;font-weight:300}
+
+/* ---------- phone (container ≤ 600px) – adapted from the desktop frames ---------- */
+@container app (max-width:600px){
+  .toolbar{padding:10px 12px 10px 8px;gap:8px}
+  .tb-back{padding-right:0}
+  .tb-back span{max-width:92px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .search__box{padding:0 12px 0 16px}
+  .search__scan{width:56px}
+  .subhead{padding:0 16px 12px}
+  .cart-body{flex-direction:column;gap:16px}
+  .cart-left,.cart-right{flex:none;max-width:none}
+  .cart-left{padding:0 16px}
+  .csec{padding:0 16px}
+    .tabbar{padding:10px 4px 22px;height:76px}
+  .tabbar__in{gap:0;width:100%;justify-content:space-around}
+  .tab{width:64px}
+  .rail{display:none}
+  .list,.list--sel{padding:0 12px}
+  .phd{padding:0 16px 4px}
+  .row{padding:12px 12px 12px 12px}
+  .sel{padding:12px 12px 16px 12px}
+  .edit{flex-direction:column;gap:12px;padding-left:36px}
+  .fld--price{flex:none}
+  .ferr,.fhint{padding-left:36px}
+  .tray{padding:12px 16px 26px;height:84px}
+  .scrim{align-items:flex-end}
+  .dialog{width:100%;max-width:100%;max-height:92%;border-radius:16px 16px 0 0;border-bottom:0}
+  .dialog__ft{border-radius:0;height:auto;padding:14px 16px 30px}
+  .dialog__bd{padding:12px 12px 16px}
+  .item .edit{flex-direction:column;padding:4px 12px 14px}
+  .confirm{width:100%}
+  .cats .row{min-height:60px}
+}
+
+/* ---------- prototype panel (not part of the design) ---------- */
+.proto{position:fixed;left:16px;bottom:88px;z-index:100;font-family:var(--sf)}
+.proto__fab{width:44px;height:44px;border-radius:22px;background:#2c2c2e;border:1px solid #48484a;color:#e5e5ea;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(0,0,0,.5);transition:transform .2s}
+.proto__fab:hover{background:#3a3a3c}
+.proto__fab svg{width:22px;height:22px}
+.proto--open .proto__fab svg{transform:rotate(60deg)}
+.proto__fab svg{transition:transform .25s}
+.proto__panel{display:none;position:absolute;left:0;bottom:56px;width:272px;max-height:calc(100vh - 160px);overflow:auto;background:#1c1c1e;border:1px solid #3a3a3c;border-radius:12px;padding:12px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.proto--open .proto__panel{display:block}
+.proto h4{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:#8e8e93;margin:10px 4px 6px}
+.proto h4:first-child{margin-top:0}
+.proto__seg{display:flex;background:#2c2c2e;border-radius:8px;padding:2px}
+.proto__seg button{flex:1;text-align:center;font-size:13px;padding:6px;border-radius:6px;color:#ddd}
+.proto__seg button[aria-pressed=true]{background:#636366;color:#fff}
+.proto__sc{display:block;width:100%;font-size:13px;line-height:18px;padding:7px 8px;border-radius:6px;color:#e5e5ea}
+.proto__sc:hover{background:#2c2c2e}
+.proto__sc b{color:#8e8e93;font-weight:500;margin-right:6px}
+</style>
+</head>
+<body>
+<div id="app" data-device="tablet"></div>
+
+<div class="proto" id="proto">
+  <div class="proto__panel" role="region" aria-label="Prototype controls">
+    <h4>Device</h4>
+    <div class="proto__seg" data-ctl="device"><button data-v="tablet" aria-pressed="true">Tablet</button><button data-v="phone" aria-pressed="false">Phone</button></div>
+    <h4>Jump to scenario</h4>
+    <div id="scenarios"></div>
+  </div>
+  <button class="proto__fab" data-ctl="toggle" aria-expanded="false" aria-label="Prototype settings and scenarios" title="Prototype settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+</div>
+
+<script>
+/* Generated by scripts/build-data.py from the Golden Goose SERVICES MENU workbook (sheet "LIST ", ON rows). */
+window.SERVICE_MENU = {
+ "name": "All services",
+ "children": [
+  {
+   "name": "Co-Creation",
+   "children": [
+    {
+     "name": "Change Label",
+     "children": [
+      {
+       "id": "s1",
+       "name": "Change Label Fabric",
+       "sku": "XSNPI.XS6029",
+       "price": 50
+      },
+      {
+       "id": "s2",
+       "name": "Change Label Leather & Drawing",
+       "sku": null,
+       "price": 70
+      }
+     ]
+    },
+    {
+     "name": "Change Laces",
+     "children": [
+      {
+       "id": "s3",
+       "name": "Change Laces Plain Color",
+       "sku": "XSNPI.XS0650",
+       "price": 70
+      },
+      {
+       "id": "s4",
+       "name": "Change Laces Lurex",
+       "sku": null,
+       "price": 70
+      },
+      {
+       "id": "s5",
+       "name": "Change Laces Logo",
+       "sku": null,
+       "price": 70
+      },
+      {
+       "id": "s6",
+       "name": "Change Laces Tie Dye",
+       "sku": null,
+       "price": 70
+      }
+     ]
+    },
+    {
+     "name": "Change Star",
+     "children": [
+      {
+       "id": "s7",
+       "name": "Change Star Leather",
+       "sku": "XSNPI.XS6021",
+       "price": 100
+      },
+      {
+       "id": "s8",
+       "name": "Change Star Suede",
+       "sku": null,
+       "price": 100
+      },
+      {
+       "id": "s9",
+       "name": "Change Star Pony",
+       "sku": null,
+       "price": 100
+      },
+      {
+       "id": "s10",
+       "name": "Change Star Fabric",
+       "sku": null,
+       "price": 100
+      }
+     ]
+    },
+    {
+     "name": "Application",
+     "children": [
+      {
+       "id": "s11",
+       "name": "Hot Fix Application",
+       "sku": "XSNPI.XS0619",
+       "price": 100
+      },
+      {
+       "id": "s12",
+       "name": "Studs Application",
+       "sku": null,
+       "price": 60
+      },
+      {
+       "id": "s13",
+       "name": "Heat Transfer (DTF) Application",
+       "sku": null,
+       "price": 50
+      },
+      {
+       "id": "s14",
+       "name": "Screen Printing",
+       "sku": "XSNPI.XS0599",
+       "price": 70
+      },
+      {
+       "name": "Brooch",
+       "children": [
+        {
+         "id": "s15",
+         "name": "Metal Pin Application",
+         "sku": "XSNPI.XS6140",
+         "price": 30
+        },
+        {
+         "id": "s16",
+         "name": "Brass Brooch Application",
+         "sku": null,
+         "price": 100
+        },
+        {
+         "id": "s17",
+         "name": "Crystal Brooch Application",
+         "sku": null,
+         "price": 150
+        }
+       ]
+      },
+      {
+       "name": "Patch",
+       "children": [
+        {
+         "id": "s18",
+         "name": "Vintage Patch Application",
+         "sku": "XSNPI.XS6138",
+         "price": 30
+        },
+        {
+         "id": "s19",
+         "name": "Letter Patch Application",
+         "sku": null,
+         "price": 30
+        },
+        {
+         "id": "s20",
+         "name": "Beads Patch Application",
+         "sku": null,
+         "price": 50
+        },
+        {
+         "id": "s21",
+         "name": "Crystal Patch Application",
+         "sku": null,
+         "price": 70
+        },
+        {
+         "id": "s22",
+         "name": "1 of 1 Patch Application",
+         "sku": null,
+         "price": 100
+        }
+       ]
+      },
+      {
+       "name": "Button",
+       "children": [
+        {
+         "id": "s23",
+         "name": "Metal Button Application",
+         "sku": "XSNPI.XS6134",
+         "price": 10
+        },
+        {
+         "id": "s24",
+         "name": "Leather Button Application",
+         "sku": null,
+         "price": 10
+        },
+        {
+         "id": "s25",
+         "name": "Horn Button Application",
+         "sku": null,
+         "price": 10
+        },
+        {
+         "id": "s26",
+         "name": "Jewel Button Application",
+         "sku": null,
+         "price": 30
+        }
+       ]
+      },
+      {
+       "id": "s210",
+       "name": "Disney Application",
+       "sku": null,
+       "price": null
+      }
+     ]
+    },
+    {
+     "name": "Drawing",
+     "children": [
+      {
+       "id": "s27",
+       "name": "Paint/Pen Drawing",
+       "sku": "XSNPC.XC0017",
+       "price": 100
+      },
+      {
+       "id": "s28",
+       "name": "Heat Pen Drawing",
+       "sku": null,
+       "price": 100
+      },
+      {
+       "id": "s29",
+       "name": "Tattoo Drawing",
+       "sku": null,
+       "price": 200
+      }
+     ]
+    },
+    {
+     "name": "Treatment",
+     "children": [
+      {
+       "id": "s30",
+       "name": "Lived-in Treatment",
+       "sku": "XSNPI.XS0651",
+       "price": 50
+      },
+      {
+       "id": "s31",
+       "name": "Tie Dye Treatment",
+       "sku": null,
+       "price": 20
+      },
+      {
+       "id": "s32",
+       "name": "Back to the Roots Treatment",
+       "sku": null,
+       "price": 70
+      }
+     ]
+    },
+    {
+     "name": "Embroidery",
+     "children": [
+      {
+       "id": "s33",
+       "name": "Hand Embroidery",
+       "sku": "XSNPI.XS6143",
+       "price": 60
+      },
+      {
+       "id": "s34",
+       "name": "Machine Embroidery",
+       "sku": null,
+       "price": 40
+      },
+      {
+       "id": "s35",
+       "name": "1 of 1 Machine Embroidery",
+       "sku": null,
+       "price": 100
+      },
+      {
+       "id": "s36",
+       "name": "Crystal Embroidery",
+       "sku": null,
+       "price": 50
+      }
+     ]
+    },
+    {
+     "name": "Remake",
+     "children": [
+      {
+       "name": "FTW",
+       "children": [
+        {
+         "id": "s37",
+         "name": "Remake Sneakers Heel",
+         "sku": "XSNPI.XS6026",
+         "price": 150
+        },
+        {
+         "id": "s38",
+         "name": "Remake Sneakers Tongue",
+         "sku": "XSNPI.XS6023",
+         "price": 150
+        },
+        {
+         "id": "s39",
+         "name": "Remake Sneakers Lace Loops",
+         "sku": null,
+         "price": 140
+        },
+        {
+         "id": "s40",
+         "name": "Remake Ball Star Heel w Logo",
+         "sku": null,
+         "price": 100
+        },
+        {
+         "id": "s41",
+         "name": "Redream",
+         "sku": "XSNPI.XS0596",
+         "price": 590
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Arts & Crafts",
+   "children": [
+    {
+     "name": "Workshop",
+     "children": [
+      {
+       "id": "s42",
+       "name": "Clay",
+       "sku": "XSNPI.XS6203",
+       "price": null
+      },
+      {
+       "id": "s43",
+       "name": "Textile",
+       "sku": "XSNPI.XS6204",
+       "price": null
+      },
+      {
+       "id": "s44",
+       "name": "Paper Mache",
+       "sku": null,
+       "price": null
+      },
+      {
+       "id": "s45",
+       "name": "Tufting",
+       "sku": null,
+       "price": null
+      },
+      {
+       "id": "s46",
+       "name": "Wood Working",
+       "sku": "XSNPI.XS6205",
+       "price": null
+      }
+     ]
+    },
+    {
+     "name": "Seasonal",
+     "children": [
+      {
+       "id": "s47",
+       "name": "Buquet",
+       "sku": "XSNPI.XS6220",
+       "price": null
+      },
+      {
+       "id": "s48",
+       "name": "Ikebana",
+       "sku": "XSNPI.XS6221",
+       "price": null
+      },
+      {
+       "id": "s49",
+       "name": "Eco Print",
+       "sku": "XSNPI.XS6222",
+       "price": null
+      },
+      {
+       "id": "s50",
+       "name": "Decoration",
+       "sku": "XSNPI.XS6223",
+       "price": null
+      }
+     ]
+    },
+    {
+     "name": "Open Studio",
+     "children": [
+      {
+       "id": "s51",
+       "name": "Open Studio Ceramic",
+       "sku": "XSNPI.XS6228",
+       "price": null
+      },
+      {
+       "id": "s52",
+       "name": "Open Studio College",
+       "sku": "XSNPI.XS6229",
+       "price": null
+      },
+      {
+       "id": "s53",
+       "name": "Open Studio Watercolor",
+       "sku": "XSNPI.XS6230",
+       "price": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Event",
+   "children": [
+    {
+     "name": "Event Lab",
+     "children": [
+      {
+       "id": "s54",
+       "name": "Kids Birthday 1",
+       "sku": null,
+       "price": null
+      },
+      {
+       "id": "s55",
+       "name": "Kids Birthday 2",
+       "sku": null,
+       "price": null
+      },
+      {
+       "id": "s56",
+       "name": "Kids Birthday 3",
+       "sku": null,
+       "price": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "1OF1",
+   "children": [
+    {
+     "name": "1 of 1",
+     "children": [
+      {
+       "name": "Super-Star",
+       "children": [
+        {
+         "id": "s57",
+         "name": "1OF1 Crystal Laces",
+         "sku": "XSNPI.XS0591",
+         "price": 200
+        },
+        {
+         "id": "s58",
+         "name": "1OF1 Swarovski Hot Fix Application",
+         "sku": "XSNPI.XS0590",
+         "price": 250
+        },
+        {
+         "id": "s59",
+         "name": "1OF1 Swarovski Crystal Fabric Application",
+         "sku": "XSNPI.XS0589",
+         "price": 150
+        },
+        {
+         "id": "s60",
+         "name": "1OF1 All-Over Swarowski Hot Fix",
+         "sku": "XSNPI.XS0588",
+         "price": 3500
+        },
+        {
+         "id": "s61",
+         "name": "1OF1 All-Over Swarovski Crystal Fabric",
+         "sku": "XSNPI.XS0587",
+         "price": 2500
+        },
+        {
+         "id": "s62",
+         "name": "1OF1 Super-Star",
+         "sku": "XSNPI.XS0586",
+         "price": 1500
+        }
+       ]
+      },
+      {
+       "name": "Ball Star",
+       "children": [
+        {
+         "id": "s63",
+         "name": "1OF1 Ball Star",
+         "sku": "XSNPI.XS6219",
+         "price": 1500
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "MTO",
+   "children": [
+    {
+     "name": "MTO",
+     "children": [
+      {
+       "name": "Bottom",
+       "children": [
+        {
+         "id": "s64",
+         "name": "Made to Measure Jogging Pants (Plain Color Fabric)",
+         "sku": "XSNPI.XS6020",
+         "price": 560
+        },
+        {
+         "id": "s65",
+         "name": "Made to Measure Milano Pants (Plain Color Fabric)",
+         "sku": "XSNPI.XS0685",
+         "price": 560
+        },
+        {
+         "id": "s66",
+         "name": "Made to Measure Milano Pants (Patterned Fabric)",
+         "sku": "XSNPI.XS0683",
+         "price": 810
+        },
+        {
+         "id": "s67",
+         "name": "Made to Measure Jogging Pants (Patterned Fabric)",
+         "sku": "XSNPI.XS0682",
+         "price": 810
+        }
+       ]
+      },
+      {
+       "name": "Top",
+       "children": [
+        {
+         "id": "s68",
+         "name": "Made to Measure SB Jacket (Plain Color Fabric)",
+         "sku": "XSNPI.XS0681",
+         "price": 850
+        },
+        {
+         "id": "s69",
+         "name": "Made to Measure Midi Dress (Plain Color Fabric)",
+         "sku": "XSNPI.XS0680",
+         "price": 1050
+        },
+        {
+         "id": "s70",
+         "name": "Made to Measure SB Jacket (Patterned Fabric)",
+         "sku": "XSNPI.XS0679",
+         "price": 1200
+        },
+        {
+         "id": "s71",
+         "name": "Made to Measure Long Dress (Plain Color Fabric)",
+         "sku": "XSNPI.XS0678",
+         "price": 1250
+        },
+        {
+         "id": "s72",
+         "name": "Made to Measure DB Jacket (Plain Color Fabric)",
+         "sku": "XSNPI.XS0677",
+         "price": 1300
+        },
+        {
+         "id": "s73",
+         "name": "Made to Measure Midi Dress (Patterned Color Fabric)",
+         "sku": "XSNPI.XS0676",
+         "price": 1500
+        },
+        {
+         "id": "s74",
+         "name": "Made to Measure Leather Jacket",
+         "sku": "XSNPI.XS0675",
+         "price": 1690
+        },
+        {
+         "id": "s75",
+         "name": "Made to Measure Long Dress (Patterned Color Fabric)",
+         "sku": "XSNPI.XS0674",
+         "price": 1800
+        },
+        {
+         "id": "s76",
+         "name": "Made to Measure DB Jacket (Patterned Fabric)",
+         "sku": "XSNPI.XS0673",
+         "price": 1850
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Repair",
+   "children": [
+    {
+     "name": "Repair RTW",
+     "children": [
+      {
+       "name": "Top",
+       "children": [
+        {
+         "id": "s77",
+         "name": "Alteration Top RTW",
+         "sku": null,
+         "price": 20
+        },
+        {
+         "id": "s78",
+         "name": "Repair Top RTW",
+         "sku": null,
+         "price": 20
+        }
+       ]
+      },
+      {
+       "name": "Bottom",
+       "children": [
+        {
+         "id": "s79",
+         "name": "Alteration Bottom RTW",
+         "sku": null,
+         "price": 20
+        },
+        {
+         "id": "s80",
+         "name": "Repair Bottom RTW",
+         "sku": null,
+         "price": 20
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Repair ACC",
+     "children": [
+      {
+       "name": "Bag",
+       "children": [
+        {
+         "id": "s81",
+         "name": "Full Bag Repainting",
+         "sku": "XSNPI.XS0580",
+         "price": 200
+        },
+        {
+         "id": "s82",
+         "name": "Handle Edge Painting",
+         "sku": "XSNPI.XS0574",
+         "price": 100
+        },
+        {
+         "id": "s83",
+         "name": "Bag Strap / Handle Replacement",
+         "sku": "XSNPI.XS0573",
+         "price": 100
+        },
+        {
+         "id": "s84",
+         "name": "Bag Stitching Repair",
+         "sku": "XSNPI.XS0564",
+         "price": 35
+        },
+        {
+         "id": "s85",
+         "name": "Complete Bag Cleaning",
+         "sku": "XSNPI.XS0555",
+         "price": 100
+        },
+        {
+         "id": "s86",
+         "name": "Small Bag Color Touch-Ups",
+         "sku": null,
+         "price": 80
+        },
+        {
+         "id": "s87",
+         "name": "Bag Zipper Replacement",
+         "sku": null,
+         "price": 100
+        },
+        {
+         "id": "s88",
+         "name": "Bag Hardware Repair",
+         "sku": null,
+         "price": 50
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Repair FTW",
+     "children": [
+      {
+       "name": "Sneakers",
+       "children": [
+        {
+         "id": "s89",
+         "name": "Quarter Panel Replacement",
+         "sku": "XSNPI.XS6027",
+         "price": 100
+        },
+        {
+         "id": "s90",
+         "name": "Internal Patch Application X2",
+         "sku": "XSNPI.XS0653",
+         "price": 35
+        },
+        {
+         "id": "s91",
+         "name": "Resole",
+         "sku": "XSNPI.XS0598",
+         "price": 170
+        },
+        {
+         "id": "s92",
+         "name": "Restore",
+         "sku": "XSNPI.XS0595",
+         "price": 270
+        },
+        {
+         "id": "s93",
+         "name": "Refresh",
+         "sku": "XSNPI.XS0594",
+         "price": 100
+        },
+        {
+         "id": "s94",
+         "name": "Sneaker Foxing Replacement",
+         "sku": "XSNPI.XS0584",
+         "price": 60
+        },
+        {
+         "id": "s95",
+         "name": "Full Sneaker Repainting",
+         "sku": "XSNPI.XS0581",
+         "price": 200
+        },
+        {
+         "id": "s96",
+         "name": "Toe Repair - Patch and Leather Filler",
+         "sku": "XSNPI.XS0579",
+         "price": 80
+        },
+        {
+         "id": "s97",
+         "name": "Sneaker Hardware Repair",
+         "sku": "XSNPI.XS0576",
+         "price": 35
+        },
+        {
+         "id": "s98",
+         "name": "Sneaker Heel Lining Replacement X2",
+         "sku": "XSNPI.XS0568",
+         "price": 100
+        },
+        {
+         "id": "s99",
+         "name": "Sneaker Stitching Repair",
+         "sku": "XSNPI.XS0563",
+         "price": 35
+        },
+        {
+         "id": "s100",
+         "name": "Sneaker Foxing Re-Gluing",
+         "sku": "XSNPI.XS0562",
+         "price": 20
+        },
+        {
+         "id": "s101",
+         "name": "Zipper Pair Replacement (Sneakers)",
+         "sku": null,
+         "price": 80
+        },
+        {
+         "id": "s102",
+         "name": "Toe Replacement (Sneakers)",
+         "sku": null,
+         "price": 100
+        },
+        {
+         "id": "s103",
+         "name": "Heel Spur Replacement (Sneakers)",
+         "sku": null,
+         "price": 50
+        },
+        {
+         "id": "s104",
+         "name": "Generic Spare Parts Replacement X2 (Sneakers)",
+         "sku": null,
+         "price": 50
+        }
+       ]
+      },
+      {
+       "name": "Boots/Shoes",
+       "children": [
+        {
+         "id": "s105",
+         "name": "Resole (Boots/Shoes)",
+         "sku": "XSNPI.XS0567",
+         "price": 100
+        },
+        {
+         "id": "s106",
+         "name": "Heel Replacement (Boots/Shoes)",
+         "sku": "XSNPI.XS0566",
+         "price": 50
+        },
+        {
+         "id": "s107",
+         "name": "Pump Heel Tip Replacement",
+         "sku": "XSNPI.XS0559",
+         "price": 35
+        },
+        {
+         "id": "s108",
+         "name": "Complete Cleaning (Boots/Shoes)",
+         "sku": null,
+         "price": 100
+        },
+        {
+         "id": "s109",
+         "name": "Half-Sole Application (Boots/Shoes)",
+         "sku": null,
+         "price": 50
+        },
+        {
+         "id": "s110",
+         "name": "Boot Elastic Replacement X2",
+         "sku": null,
+         "price": 50
+        },
+        {
+         "id": "s111",
+         "name": "Boot Zipper Replacement",
+         "sku": null,
+         "price": 80
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "The Cobbler",
+   "children": [
+    {
+     "name": "The Cobbler",
+     "children": [
+      {
+       "name": "Boots/Shoes",
+       "children": [
+        {
+         "id": "s112",
+         "name": "Ladies Heel Tips",
+         "sku": "XSNPI.XS6036",
+         "price": null
+        },
+        {
+         "id": "s113",
+         "name": "Ladies Heels Leather/ Rubber",
+         "sku": "XSNPI.XS6037",
+         "price": null
+        },
+        {
+         "id": "s114",
+         "name": "Ladies Heels Rubber",
+         "sku": "XSNPI.XS6038",
+         "price": null
+        },
+        {
+         "id": "s115",
+         "name": "Men Heels Rubber",
+         "sku": "XSNPI.XS6039",
+         "price": null
+        },
+        {
+         "id": "s116",
+         "name": "Men Heels Leather/ Rubber",
+         "sku": "XSNPI.XS6040",
+         "price": null
+        },
+        {
+         "id": "s117",
+         "name": "Heel Metal Tips",
+         "sku": "XSNPI.XS6041",
+         "price": null
+        },
+        {
+         "id": "s118",
+         "name": "Ladies Heel Refix",
+         "sku": "XSNPI.XS6042",
+         "price": null
+        },
+        {
+         "id": "s119",
+         "name": "Men Heel Reconstruction",
+         "sku": "XSNPI.XS6043",
+         "price": null
+        },
+        {
+         "id": "s120",
+         "name": "Sole Protector",
+         "sku": "XSNPI.XS6044",
+         "price": null
+        },
+        {
+         "id": "s121",
+         "name": "Full Flat Sole Protector",
+         "sku": "XSNPI.XS6045",
+         "price": null
+        },
+        {
+         "id": "s122",
+         "name": "Cleaning & Touch-Ups - Ladies and Men Shoes",
+         "sku": "XSNPI.XS6046",
+         "price": null
+        },
+        {
+         "id": "s123",
+         "name": "Special Cleaning Exotic Leather",
+         "sku": "XSNPI.XS6047",
+         "price": null
+        },
+        {
+         "id": "s124",
+         "name": "Shampoo Suede",
+         "sku": "XSNPI.XS6048",
+         "price": null
+        },
+        {
+         "id": "s125",
+         "name": "Loafer Clean & UV",
+         "sku": "XSNPI.XS6049",
+         "price": null
+        },
+        {
+         "id": "s126",
+         "name": "Sneaker Clean & UV",
+         "sku": "XSNPI.XS6050",
+         "price": null
+        },
+        {
+         "id": "s127",
+         "name": "Sneaker Clean",
+         "sku": "XSNPI.XS6051",
+         "price": null
+        },
+        {
+         "id": "s128",
+         "name": "Cleaning & Touch-Ups - Sandal",
+         "sku": "XSNPI.XS6052",
+         "price": null
+        },
+        {
+         "id": "s129",
+         "name": "Cleaning & Touch-Ups - Sneakers",
+         "sku": "XSNPI.XS6053",
+         "price": null
+        },
+        {
+         "id": "s130",
+         "name": "Prestige Shoe Shine - Standard Size",
+         "sku": "XSNPI.XS6055",
+         "price": null
+        },
+        {
+         "id": "s131",
+         "name": "Mirror Shoe Shine",
+         "sku": "XSNPI.XS6057",
+         "price": null
+        },
+        {
+         "id": "s132",
+         "name": "Regular (Leather) Heel Restoration",
+         "sku": "XSNPI.XS6058",
+         "price": null
+        },
+        {
+         "id": "s133",
+         "name": "Metallic Heel Restoration",
+         "sku": "XSNPI.XS6059",
+         "price": null
+        },
+        {
+         "id": "s134",
+         "name": "Regular (Leather) Toe Cap Restoration",
+         "sku": "XSNPI.XS6060",
+         "price": null
+        },
+        {
+         "id": "s135",
+         "name": "Regular Colour Restoration - Ladies",
+         "sku": "XSNPI.XS6062",
+         "price": null
+        },
+        {
+         "id": "s136",
+         "name": "Patent Colour Restoration - Ladies",
+         "sku": "XSNPI.XS6063",
+         "price": null
+        },
+        {
+         "id": "s137",
+         "name": "Colour Restoration - Men",
+         "sku": "XSNPI.XS6064",
+         "price": null
+        },
+        {
+         "id": "s138",
+         "name": "Colour Restoration - Sandals",
+         "sku": "XSNPI.XS6065",
+         "price": null
+        },
+        {
+         "id": "s139",
+         "name": "Leather Insoles",
+         "sku": "XSNPI.XS6066",
+         "price": null
+        },
+        {
+         "id": "s140",
+         "name": "Strap / Buckle",
+         "sku": "XSNPI.XS6067",
+         "price": null
+        },
+        {
+         "id": "s141",
+         "name": "Sole Patching",
+         "sku": "XSNPI.XS6068",
+         "price": null
+        },
+        {
+         "id": "s142",
+         "name": "Sole Relasting - 1 Foot",
+         "sku": "XSNPI.XS6069",
+         "price": null
+        },
+        {
+         "id": "s143",
+         "name": "Sole Relasting - 1 Pair",
+         "sku": "XSNPI.XS6070",
+         "price": null
+        },
+        {
+         "id": "s144",
+         "name": "Sole Stitching",
+         "sku": "XSNPI.XS6071",
+         "price": null
+        },
+        {
+         "id": "s145",
+         "name": "Made-to-Measure Cork Insole",
+         "sku": "XSNPI.XS6072",
+         "price": null
+        },
+        {
+         "id": "s146",
+         "name": "Shoe Patching",
+         "sku": "XSNPI.XS6073",
+         "price": null
+        },
+        {
+         "id": "s147",
+         "name": "Shoe Stretching",
+         "sku": "XSNPI.XS6076",
+         "price": null
+        },
+        {
+         "id": "s148",
+         "name": "GW, Leather Sole - Classic",
+         "sku": "XSNPI.XS6077",
+         "price": null
+        },
+        {
+         "id": "s149",
+         "name": "Blake, Leather Sole - Classic",
+         "sku": "XSNPI.XS6080",
+         "price": null
+        },
+        {
+         "id": "s150",
+         "name": "Cemented, Leather Sole - Prestige",
+         "sku": "XSNPI.XS6084",
+         "price": null
+        },
+        {
+         "id": "s151",
+         "name": "Glissoirs",
+         "sku": "XSNPI.XS6086",
+         "price": null
+        },
+        {
+         "id": "s152",
+         "name": "Men Steel Tips",
+         "sku": "XSNPI.XS6087",
+         "price": null
+        },
+        {
+         "id": "s153",
+         "name": "Bag Hardware Replacement",
+         "sku": "XSNPI.XS6090",
+         "price": null
+        },
+        {
+         "id": "s154",
+         "name": "Bag Stitching Work",
+         "sku": "XSNPI.XS6091",
+         "price": null
+        },
+        {
+         "id": "s155",
+         "name": "Bag Beads, Stones, Charms and Ornaments Replacement",
+         "sku": "XSNPI.XS6092",
+         "price": null
+        },
+        {
+         "id": "s156",
+         "name": "Bag New Handle",
+         "sku": "XSNPI.XS6096",
+         "price": null
+        },
+        {
+         "id": "s157",
+         "name": "Bag New Strap",
+         "sku": "XSNPI.XS6097",
+         "price": null
+        },
+        {
+         "id": "s158",
+         "name": "Purse & Wallet, Single Material Exclusive Cleaning",
+         "sku": "XSNPI.XS6100",
+         "price": null
+        },
+        {
+         "id": "s159",
+         "name": "Standard Size, Single Material Exclusive Cleaning",
+         "sku": "XSNPI.XS6101",
+         "price": null
+        },
+        {
+         "id": "s160",
+         "name": "Weekender, Multi-Material Exclusive Cleaning",
+         "sku": "XSNPI.XS6105",
+         "price": null
+        },
+        {
+         "id": "s161",
+         "name": "Standard Size, Exotic Leather Exclusive Cleaning",
+         "sku": "XSNPI.XS6107",
+         "price": null
+        },
+        {
+         "id": "s162",
+         "name": "Purse & Wallet Exclusive Cleaning",
+         "sku": "XSNPI.XS6109",
+         "price": null
+        },
+        {
+         "id": "s163",
+         "name": "Purse & Wallet Color Restoration",
+         "sku": "XSNPI.XS6112",
+         "price": null
+        },
+        {
+         "id": "s164",
+         "name": "Standard Size Color Restoration",
+         "sku": "XSNPI.XS6113",
+         "price": null
+        },
+        {
+         "id": "s165",
+         "name": "Purse & Wallet, Single Material Exclusive Restoration Package",
+         "sku": "XSNPI.XS6115",
+         "price": null
+        },
+        {
+         "id": "s166",
+         "name": "Standard Size, Single Material Exclusive Restoration Package",
+         "sku": "XSNPI.XS6116",
+         "price": null
+        },
+        {
+         "id": "s167",
+         "name": "Weekender, Single Material Exclusive Restoration Package",
+         "sku": "XSNPI.XS6117",
+         "price": null
+        },
+        {
+         "id": "s168",
+         "name": "Standard Size - Bag Edges Reconstruction",
+         "sku": "XSNPI.XS6125",
+         "price": null
+        },
+        {
+         "id": "s169",
+         "name": "Weekender - Bag Edges Reconstruction",
+         "sku": "XSNPI.XS6126",
+         "price": null
+        },
+        {
+         "id": "s170",
+         "name": "Bag Metal Plating",
+         "sku": "XSNPI.XS6130",
+         "price": null
+        },
+        {
+         "id": "s171",
+         "name": "Holes in Belt",
+         "sku": "XSNPI.XS6131",
+         "price": null
+        },
+        {
+         "id": "s172",
+         "name": "Belt Stitching",
+         "sku": "XSNPI.XS6132",
+         "price": null
+        },
+        {
+         "id": "s173",
+         "name": "Belt Adjustment with Edges Reconstruction",
+         "sku": "XSNPI.XS6133",
+         "price": null
+        },
+        {
+         "id": "s174",
+         "name": "Special Cleaning Exotic Leather - Sneaker",
+         "sku": "XSNPI.XS6054",
+         "price": null
+        },
+        {
+         "id": "s175",
+         "name": "Prestige Shoe Shine - Boots",
+         "sku": "XSNPI.XS6056",
+         "price": null
+        },
+        {
+         "id": "s176",
+         "name": "Metallic Toe Cap Restoration",
+         "sku": "XSNPI.XS6061",
+         "price": null
+        },
+        {
+         "id": "s177",
+         "name": "Tassel Replacement",
+         "sku": "XSNPI.XS6074",
+         "price": null
+        },
+        {
+         "id": "s178",
+         "name": "Loafer Stitching",
+         "sku": "XSNPI.XS6075",
+         "price": null
+        },
+        {
+         "id": "s179",
+         "name": "GW, Leather Sole - Prestige",
+         "sku": "XSNPI.XS6078",
+         "price": null
+        },
+        {
+         "id": "s180",
+         "name": "GW, Rubber Sole",
+         "sku": "XSNPI.XS6079",
+         "price": null
+        },
+        {
+         "id": "s181",
+         "name": "Blake, Rubber Sole - Prestige",
+         "sku": "XSNPI.XS6081",
+         "price": null
+        },
+        {
+         "id": "s182",
+         "name": "Blake, Rubber Sole",
+         "sku": "XSNPI.XS6082",
+         "price": null
+        },
+        {
+         "id": "s183",
+         "name": "Cemented, Leather Sole - Classic",
+         "sku": "XSNPI.XS6083",
+         "price": null
+        },
+        {
+         "id": "s184",
+         "name": "Cemented, Rubber Sole",
+         "sku": "XSNPI.XS6085",
+         "price": null
+        },
+        {
+         "id": "s185",
+         "name": "Ladies Steel Tips - Heel",
+         "sku": "XSNPI.XS6088",
+         "price": null
+        },
+        {
+         "id": "s186",
+         "name": "Ladies Steel Tips - Front",
+         "sku": "XSNPI.XS6089",
+         "price": null
+        },
+        {
+         "id": "s187",
+         "name": "Bag Zipper Replacement",
+         "sku": "XSNPI.XS6094",
+         "price": null
+        },
+        {
+         "id": "s188",
+         "name": "Bag New, Repair or Replacement Feet",
+         "sku": "XSNPI.XS6095",
+         "price": null
+        },
+        {
+         "id": "s189",
+         "name": "Bag Trim Replacement",
+         "sku": "XSNPI.XS6098",
+         "price": null
+        },
+        {
+         "id": "s190",
+         "name": "Bag Replace Purse Chain or Strap Replacement",
+         "sku": "XSNPI.XS6099",
+         "price": null
+        },
+        {
+         "id": "s191",
+         "name": "Weekender, Single Material Exclusive Cleaning",
+         "sku": "XSNPI.XS6102",
+         "price": null
+        },
+        {
+         "id": "s192",
+         "name": "Purse & Wallet, Multi-Material Exclusive Cleaning",
+         "sku": "XSNPI.XS6103",
+         "price": null
+        },
+        {
+         "id": "s193",
+         "name": "Purse & Wallet, Exotic Leather Exclusive Cleaning",
+         "sku": "XSNPI.XS6106",
+         "price": null
+        },
+        {
+         "id": "s194",
+         "name": "Weekender, Exotic Leather Exclusive Cleaning",
+         "sku": "XSNPI.XS6108",
+         "price": null
+        },
+        {
+         "id": "s195",
+         "name": "Standard Size Exclusive Cleaning",
+         "sku": "XSNPI.XS6110",
+         "price": null
+        },
+        {
+         "id": "s196",
+         "name": "Weekender Exclusive Cleaning",
+         "sku": "XSNPI.XS6111",
+         "price": null
+        },
+        {
+         "id": "s197",
+         "name": "Weekender Color Restoration",
+         "sku": "XSNPI.XS6114",
+         "price": null
+        },
+        {
+         "id": "s198",
+         "name": "Purse & Wallet - Bag Edges Reconstruction",
+         "sku": "XSNPI.XS6124",
+         "price": null
+        },
+        {
+         "id": "s199",
+         "name": "Purse & Wallet - Piping Reconstruction",
+         "sku": "XSNPI.XS6127",
+         "price": null
+        },
+        {
+         "id": "s200",
+         "name": "Standard Size - Piping Reconstruction",
+         "sku": "XSNPI.XS6128",
+         "price": null
+        },
+        {
+         "id": "s201",
+         "name": "Weekender - Piping Reconstruction",
+         "sku": "XSNPI.XS6129",
+         "price": null
+        },
+        {
+         "id": "s202",
+         "name": "Bag Zipper Repair",
+         "sku": "XSNPI.XS6093",
+         "price": null
+        },
+        {
+         "id": "s203",
+         "name": "Standard Size, Multi-Material Exclusive Cleaning",
+         "sku": "XSNPI.XS6104",
+         "price": null
+        },
+        {
+         "id": "s204",
+         "name": "Standard Size, Exotic Leather Exclusive Restoration Package",
+         "sku": "XSNPI.XS6122",
+         "price": null
+        },
+        {
+         "id": "s205",
+         "name": "Purse & Wallet, Multi-Material Exclusive Restoration Package",
+         "sku": "XSNPI.XS6118",
+         "price": null
+        },
+        {
+         "id": "s206",
+         "name": "Weekender, Multi-Material Exclusive Restoration Package",
+         "sku": "XSNPI.XS6120",
+         "price": null
+        },
+        {
+         "id": "s207",
+         "name": "Purse & Wallet, Exotic Leather Exclusive Restoration Package",
+         "sku": "XSNPI.XS6121",
+         "price": null
+        },
+        {
+         "id": "s208",
+         "name": "Weekender, Exotic Leather Exclusive Restoration Package",
+         "sku": "XSNPI.XS6123",
+         "price": null
+        },
+        {
+         "id": "s209",
+         "name": "Standard Size, Multi-Material Exclusive Restoration Package",
+         "sku": "XSNPI.XS6119",
+         "price": null
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+};
+
+</script>
+<script>
+(() => {
+/* ================= icons (exported from the Figma file) ================= */
+const sv = (vb, inner, cls='') => `<svg viewBox="${vb}" fill="none" aria-hidden="true" ${cls}>${inner}</svg>`;
+const fp = d => `<path d="${d}" fill="currentColor"/>`;
+const I = {
+  back: sv('0 0 24 24', fp('M17.05 2.885a1.25 1.25 0 0 0-1.77 0l-8.41 8.41a1 1 0 0 0 0 1.41l8.41 8.41a1.25 1.25 0 0 0 1.77-1.77l-7.34-7.34 7.35-7.35c.48-.49.48-1.28-.01-1.77Z')),
+  more: sv('0 0 32 32', fp('M8 13.33A2.67 2.67 0 1 0 8 18.67 2.67 2.67 0 0 0 8 13.33Zm16 0a2.67 2.67 0 1 0 0 5.34 2.67 2.67 0 0 0 0-5.34Zm-8 0a2.67 2.67 0 1 0 0 5.34 2.67 2.67 0 0 0 0-5.34Z'),'width="32" height="32"'),
+  search: sv('0 0 18 18','<path d="M12.75 12.75 15.75 15.75M14.25 8.25a6 6 0 1 0-12 0 6 6 0 0 0 12 0Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'),
+  barcode: sv('0 0 24 24', fp('M2.016 6h1.968v12H2.016V6Zm3 0H6v12h-.984V6Zm1.968 0h3v12h-3V6Zm4.032 0H12v12h-.984V6Zm3 0h1.968v12h-1.968V6Zm3 0h3v12h-3V6ZM21 6h.984v12H21V6Z')),
+  scanner: sv('0 0 31 24', fp('M9.79 20.81c0 .33-.11.62-.35.85-.23.23-.52.34-.86.34H5.27c-.36 0-.66-.12-.9-.36A1.2 1.2 0 0 1 4 20.76v-3.22c0-.33.12-.62.35-.84.24-.23.53-.34.87-.34.35 0 .64.11.87.34.23.22.35.51.35.84v2.08h2.13c.35 0 .64.11.87.34.24.23.35.51.35.85Zm17.99-4.46c.35 0 .63.12.87.35.23.22.35.51.35.84v3.22c0 .35-.12.64-.37.88-.24.24-.55.36-.9.36h-3.31c-.34 0-.63-.12-.86-.35a1.15 1.15 0 0 1-.36-.85c0-.33.12-.62.36-.84.23-.23.52-.34.87-.34h2.13v-2.08c0-.33.11-.62.35-.84.24-.23.53-.35.87-.35ZM8.2 18.53a.63.63 0 0 1-.45-.18.6.6 0 0 1-.19-.44V6.08c0-.16.06-.31.19-.43a.64.64 0 0 1 .45-.18h.96c.17 0 .32.06.45.18.12.13.18.27.18.44v11.83a.6.6 0 0 1-.18.43.63.63 0 0 1-.45.18H8.2Zm3.27 0a.55.55 0 0 1-.39-.16.53.53 0 0 1-.17-.38V6.01c0-.14.06-.27.17-.38a.55.55 0 0 1 .78 0c.11.11.17.24.17.38v11.98c0 .14-.06.27-.17.38a.55.55 0 0 1-.39.16Zm3.43 0a.63.63 0 0 1-.45-.18.6.6 0 0 1-.19-.44V6.08c0-.16.06-.31.19-.43a.64.64 0 0 1 .45-.18h.96c.18 0 .32.06.45.18.12.13.19.27.19.44v11.83a.6.6 0 0 1-.19.43.63.63 0 0 1-.45.18h-.96Zm3.36 0a.63.63 0 0 1-.45-.18.6.6 0 0 1-.19-.44V6.08c0-.16.06-.31.19-.43a.64.64 0 0 1 .45-.18h2.08c.17 0 .32.06.44.18.13.13.19.27.19.44v11.83a.6.6 0 0 1-.19.43.62.62 0 0 1-.44.18h-2.08Zm4.39 0a.55.55 0 0 1-.39-.16.53.53 0 0 1-.17-.38V6.01c0-.14.06-.27.17-.38a.55.55 0 0 1 .78 0c.11.11.17.24.17.38v11.98c0 .14-.06.27-.17.38a.55.55 0 0 1-.39.16Zm2.24 0a.55.55 0 0 1-.39-.16.53.53 0 0 1-.17-.38V6.01c0-.14.06-.27.17-.38a.55.55 0 0 1 .78 0c.11.11.17.24.17.38v11.98c0 .14-.06.27-.17.38a.55.55 0 0 1-.39.16ZM9.79 3.19c0 .33-.11.61-.35.84-.23.23-.52.35-.86.35H6.44v2.08c0 .33-.12.62-.35.84-.23.23-.52.35-.87.35-.34 0-.63-.12-.87-.35A1.13 1.13 0 0 1 4 6.45V3.24c0-.35.12-.64.37-.88.24-.24.54-.36.9-.36h3.31c.34 0 .63.11.86.34.24.23.35.51.35.85Zm13.42 0c0-.34.12-.62.35-.85.24-.23.53-.34.87-.34h3.3c.36 0 .66.12.9.36.25.24.37.53.37.88v3.22c0 .33-.12.62-.35.84-.24.23-.52.35-.87.35-.34 0-.63-.12-.87-.35a1.13 1.13 0 0 1-.35-.84V4.38h-2.14c-.34 0-.63-.12-.86-.35a1.15 1.15 0 0 1-.35-.84Z'),'width="31" height="24"'),
+  down: sv('0 0 20 20', fp('M6.77 7.5 10 10.73l3.24-3.23a.83.83 0 1 1 1.17 1.18L10.59 12.5a.83.83 0 0 1-1.18 0L5.59 8.68A.83.83 0 0 1 6.77 7.5Z'),'width="20" height="20"'),
+  check: sv('0 0 16 16','<path d="M3.33 8.33 6.67 11.33 12.67 4.67" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'),
+  close: sv('0 0 18 18','<path d="M13.5 4.5 4.5 13.5M4.5 4.5l9 9" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>'),
+  x24: sv('0 0 24 24','<path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'),
+  chev: sv('0 0 8 14','<path d="m1 1 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>','width="8" height="14"'),
+  user: sv('0 0 24 24', fp('M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2Zm0 4c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6Zm0 14c-2.03 0-4.43-.82-6.14-2.88A9.95 9.95 0 0 1 12 15c2.32 0 4.45.8 6.14 2.12C16.43 19.18 14.03 20 12 20Z')),
+  bag: sv('0 0 24 24', fp('M19 6.5h-2c0-2.76-2.24-5-5-5s-5 2.24-5 5H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-12c0-1.1-.9-2-2-2Zm-7-3c1.66 0 3 1.34 3 3H9c0-1.66 1.34-3 3-3Zm0 10a5 5 0 0 1-4.84-3.75.98.98 0 0 1 .97-1.25c.47 0 .85.34.98.8a3 3 0 0 0 5.78 0c.13-.46.51-.8.98-.8.65 0 1.13.62.97 1.25A5 5 0 0 1 12 13.5Z')),
+  ret: sv('0 0 24 24', fp('M11.86 21.41c2.13 0 4.01-.64 5.65-1.92a8.82 8.82 0 0 0 3.23-4.92c.08-.28.03-.54-.16-.78a1.1 1.1 0 0 0-.76-.42c-.3-.04-.58.01-.83.17-.25.15-.42.37-.52.67a6.72 6.72 0 0 1-2.46 3.55 6.69 6.69 0 0 1-4.15 1.37c-1.93 0-3.57-.67-4.91-2.02-1.35-1.34-2.02-2.98-2.02-4.91 0-1.93.67-3.57 2.02-4.91 1.34-1.35 2.98-2.02 4.91-2.02 1.1 0 2.14.25 3.11.75.97.5 1.79 1.19 2.46 2.08h-1.54c-.3 0-.55.1-.75.3-.2.2-.3.45-.3.75s.1.54.3.75c.2.2.45.3.75.3h3.98c.32 0 .59-.11.81-.33.22-.22.33-.49.33-.81V5.1c0-.3-.1-.54-.3-.74-.2-.2-.45-.3-.75-.3s-.54.1-.74.3c-.2.2-.3.44-.3.74v1.22a8.6 8.6 0 0 0-3.15-2.45A8.92 8.92 0 0 0 11.86 3c-1.28 0-2.48.24-3.6.73a9.37 9.37 0 0 0-4.88 4.88 8.92 8.92 0 0 0-.73 3.59c0 1.28.24 2.48.73 3.59a9.37 9.37 0 0 0 4.88 4.89c1.12.48 2.32.73 3.6.73Z')),
+  tag: sv('0 0 24 24', fp('M12.79 21.5 3 11.71v2c0 .53.21 1.04.59 1.41l7.79 7.79c.78.78 2.05.78 2.83 0l6.21-6.21c.78-.78.78-2.05 0-2.83l-7.63 7.63Z')+fp('M11.38 17.91c.78.78 2.05.78 2.83 0l6.21-6.21c.78-.78.78-2.05 0-2.83l-7.79-7.79A2.02 2.02 0 0 0 11.21.5H5c-1.1 0-2 .9-2 2v6.21c0 .53.21 1.04.59 1.41l7.79 7.79ZM7.25 3.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5Z')),
+  vert: sv('0 0 24 24', fp('M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z')),
+};
+// Category icons (Material Symbols, as used in the Figma rail)
+const CAT = {
+  fav:'M7.37 14.02 10 12.44l2.62 1.6-.69-3 2.31-2-3.04-.27L10 5.94 8.79 8.75l-3.04.27 2.31 2.02-.69 2.98Zm2.63.38-3.46 2.08a.8.8 0 0 1-.48.12.8.8 0 0 1-.44-.17 1 1 0 0 1-.29-.36.77.77 0 0 1-.04-.49l.92-3.94-3.07-2.65a.8.8 0 0 1-.26-.43.78.78 0 0 1 .03-.47.8.8 0 0 1 .25-.37.87.87 0 0 1 .46-.19l4.04-.35 1.56-3.71a.8.8 0 0 1 .32-.37.88.88 0 0 1 .9 0 .8.8 0 0 1 .32.37l1.56 3.71 4.04.35c.2.03.35.09.46.19.11.1.2.22.25.37.06.15.07.31.03.47a.8.8 0 0 1-.26.43l-3.06 2.65.91 3.94c.04.18.03.34-.04.49a1 1 0 0 1-.29.36.8.8 0 0 1-.44.17.8.8 0 0 1-.48-.12L10 14.4Zm6.04-9.55-1.25.73c-.08.04-.16.04-.24-.01-.08-.05-.1-.12-.07-.22l.33-1.37-1.1-.92c-.07-.07-.09-.14-.06-.22.03-.08.09-.12.19-.13l1.46-.13.56-1.31c.03-.08.09-.13.19-.13s.16.04.19.13l.56 1.31 1.46.13c.1.01.16.05.19.13.03.08 0 .15-.06.22l-1.1.92.33 1.37c.03.1 0 .17-.07.22-.08.05-.16.05-.24.01l-1.25-.73Z',
+  'Co-Creation':'fav',
+  'Arts & Crafts':'M10 18.33a8.1 8.1 0 0 1-3.23-.66 8.4 8.4 0 0 1-4.45-4.45A8.1 8.1 0 0 1 1.67 10c0-1.15.22-2.24.68-3.25a8.5 8.5 0 0 1 4.53-4.43 8.4 8.4 0 0 1 3.29-.65c1.11 0 2.16.19 3.15.57a8.2 8.2 0 0 1 2.59 1.58 7.5 7.5 0 0 1 1.77 2.4c.44.92.66 1.92.66 2.99 0 1.6-.49 2.82-1.46 3.68-.97.85-2.15 1.28-3.54 1.28h-1.54c-.13 0-.21.03-.26.1a.4.4 0 0 0-.07.23c0 .17.1.4.31.72.21.31.31.67.31 1.07 0 .7-.19 1.21-.57 1.54-.38.34-.89.5-1.51.5Zm-3.69-7.85c.24-.24.36-.54.36-.9s-.12-.66-.36-.9a1.2 1.2 0 0 0-.89-.35c-.36 0-.66.12-.9.35-.23.24-.35.54-.35.9s.12.66.35.9c.24.23.54.35.9.35s.66-.12.89-.35Zm2.5-3.33c.24-.24.36-.54.36-.9s-.12-.66-.36-.9a1.2 1.2 0 0 0-.89-.35c-.36 0-.66.12-.9.35-.23.24-.35.54-.35.9s.12.66.35.9c.24.23.54.35.9.35s.66-.12.89-.35Zm4.17 0c.24-.24.35-.54.35-.9s-.11-.66-.35-.9a1.2 1.2 0 0 0-.9-.35c-.36 0-.66.12-.89.35-.24.24-.36.54-.36.9s.12.66.36.9c.23.23.53.35.89.35s.66-.12.9-.35Zm2.5 3.33c.24-.24.35-.54.35-.9s-.11-.66-.35-.9a1.2 1.2 0 0 0-.9-.35c-.36 0-.66.12-.89.35-.24.24-.36.54-.36.9s.12.66.36.9c.23.23.53.35.89.35s.66-.12.9-.35ZM10 16.67c.13 0 .23-.04.3-.1a.38.38 0 0 0 .12-.28c0-.19-.1-.42-.31-.69-.21-.26-.32-.66-.32-1.18 0-.59.2-1.05.61-1.4.4-.35.89-.52 1.48-.52h1.45c.92 0 1.7-.27 2.36-.8.65-.54.98-1.37.98-2.5 0-1.68-.65-3.08-1.93-4.2a6.6 6.6 0 0 0-4.57-1.67c-1.89 0-3.5.64-4.83 1.93A6.36 6.36 0 0 0 3.33 10c0 1.85.65 3.42 1.95 4.72 1.3 1.3 2.87 1.95 4.72 1.95Z',
+  'Event':'M4.17 18.33c-.46 0-.85-.16-1.18-.49a1.6 1.6 0 0 1-.49-1.17V5c0-.46.16-.85.49-1.18.33-.33.72-.49 1.18-.49H5V2.5c0-.24.08-.43.24-.59a.8.8 0 0 1 .59-.24c.24 0 .44.08.6.24.16.16.24.35.24.59v.83h6.66V2.5c0-.24.08-.43.24-.59a.8.8 0 0 1 .6-.24c.23 0 .43.08.59.24.16.16.24.35.24.59v.83h.83c.46 0 .85.17 1.18.49.33.33.49.72.49 1.18v11.67c0 .45-.16.85-.49 1.17-.33.33-.72.49-1.18.49H4.17Zm0-1.66h11.66V8.33H4.17v8.34Zm0-10h11.66V5H4.17v1.67Z',
+  '1OF1':'M9.31 16.41a1.75 1.75 0 0 1-.58-.45L2.36 8.33a1.6 1.6 0 0 1-.38-1.06c0-.13.01-.26.03-.39.02-.13.07-.25.14-.36l1.56-3.1c.15-.28.36-.5.62-.67.26-.17.54-.25.86-.25h9.62c.32 0 .61.08.87.25.25.17.46.39.61.67l1.57 3.1c.07.11.11.23.13.36.02.13.03.26.03.39a1.6 1.6 0 0 1-.38 1.06l-6.37 7.63c-.17.19-.36.34-.58.45a1.6 1.6 0 0 1-1.38 0Zm-1.29-9.74h3.96l-1.25-2.5H9.27l-1.25 2.5Zm1.15 7.23V8.33H4.54l4.63 5.57Zm1.66 0 4.63-5.57h-4.63v5.57Zm3-7.23h2.21l-1.25-2.5h-2.21l1.25 2.5Zm-9.87 0h2.21l1.25-2.5H5.21l-1.25 2.5Z',
+  'MTO':'M4.33 17.5c-.51 0-.95-.18-1.3-.53a1.77 1.77 0 0 1-.53-1.3V4.25c0-.4.19-.68.56-.84.38-.16.7-.1.98.18l1.88 1.87-1.13 1.13.59.58L6.5 6.04l2.17 2.17-1.13 1.12.59.59 1.12-1.13 2.17 2.17-1.13 1.13.59.58L12 11.54l2.17 2.17-1.13 1.12.59.59 1.12-1.13 1.67 1.67c.28.28.34.6.18.98-.16.37-.44.56-.85.56H4.33ZM5 15h6.92L5 8.08V15Z',
+  'Repair':'M12.5 12.5c1.39 0 2.57-.49 3.54-1.46.97-.97 1.46-2.15 1.46-3.54 0-.28-.02-.56-.06-.83a3 3 0 0 0-.23-.79.86.86 0 0 0-.26-.31.9.9 0 0 0-.34-.15.86.86 0 0 0-.39.01.84.84 0 0 0-.36.22l-2.19 2.18-1.5-1.5 2.19-2.18a.84.84 0 0 0 .22-.37.86.86 0 0 0 .01-.38.9.9 0 0 0-.15-.35.86.86 0 0 0-.31-.26 3 3 0 0 0-.79-.23 5.6 5.6 0 0 0-.83-.06c-1.39 0-2.57.49-3.54 1.46C7.99 4.93 7.5 6.11 7.5 7.5c0 .32.03.62.08.91.06.28.14.56.25.84l-4.2 4.17c-.41.4-.61.9-.61 1.48s.2 1.08.61 1.48c.4.4.9.6 1.48.6s1.08-.21 1.48-.62l4.17-4.19c.28.11.56.2.84.25.29.06.59.08.91.08Zm0-1.67c-.36 0-.72-.05-1.08-.16a2.9 2.9 0 0 1-.98-.52l-5.07 5.06a.33.33 0 0 1-.28.1.42.42 0 0 1-.28-.12.38.38 0 0 1-.1-.28c0-.12.03-.21.1-.28l5.06-5.04a2.6 2.6 0 0 1-.54-.97 3.7 3.7 0 0 1-.17-1.12c0-.83.27-1.56.8-2.18a3.06 3.06 0 0 1 1.99-1.11L10.42 5.75a.8.8 0 0 0-.25.58c0 .23.08.42.25.59l2.66 2.66c.17.17.37.25.59.25.22 0 .42-.08.58-.25l1.54-1.54a3.06 3.06 0 0 1-1.11 1.99 3.2 3.2 0 0 1-2.18.8Z',
+  'The Cobbler':'M8.33 17.5a.8.8 0 0 1-.59-.24.8.8 0 0 1-.24-.59v-10H4.33a.74.74 0 0 1-.64-.29.8.8 0 0 1-.17-.69c.18-.94.65-1.71 1.4-2.3A3.83 3.83 0 0 1 7.5 2.5h4.17c.23 0 .43.08.59.24.16.16.24.36.24.59V5l2.13-2.13c.11-.11.24-.2.4-.27.16-.07.33-.1.5-.1h.31c.24 0 .44.08.6.24.16.16.24.36.24.59v5c0 .24-.08.44-.24.6a.8.8 0 0 1-.6.23h-.31c-.17 0-.34-.03-.5-.1a1.3 1.3 0 0 1-.4-.27L12.5 6.67v10c0 .23-.08.43-.24.59a.8.8 0 0 1-.59.24H8.33Zm.84-1.67h1.66v-5H9.17v5Zm0-6.66h1.66V4.17H7.5c-.36 0-.7.07-1.02.22-.32.14-.6.35-.83.61h3.52v4.17Z',
+};
+CAT['Co-Creation']=CAT.fav;
+for (const k in I) I[k]=I[k].replace('<svg ',`<svg data-i="${k}" `);
+const catIcon = name => `<span class="tile">${sv('0 0 20 20', fp(CAT[name]||CAT.fav)).replace('<svg ',`<svg data-i="cat:${name==='Co-Creation'?'fav':name}" `)}</span>`;
+
+/* ================= data ================= */
+const ROOT = window.SERVICE_MENU;
+const byId = {}; let gid = 0;
+(function walk(n, parent){
+  n.parent = parent;
+  if (n.children){ n.gid='g'+(gid++); byId[n.gid]=n; n.children.forEach(c=>walk(c,n)); n.total=n.children.reduce((a,c)=>a+(c.children?c.total:1),0); }
+  else byId[n.id]=n;
+})(ROOT, null);
+const SERVICES = Object.values(byId).filter(n=>!n.children);
+const isGroup = n => !!n.children;
+const passThrough = n => isGroup(n) && n.children.length===1 && isGroup(n.children[0]);
+const descend = n => { while (passThrough(n)) n=n.children[0]; return n; };
+const ancestors = n => { const a=[]; while(n){ a.unshift(n); n=n.parent; } return a; };
+const norm = s => s.replace(/\s/g,'').toLowerCase();
+const crumbs = n => ancestors(n).slice(1).filter(g=>!(g.parent && norm(g.name)===norm(g.parent.name)));
+const pathText = n => crumbs(n.parent).map(g=>g.name).join(' › ');
+const leavesUnder = n => isGroup(n) ? n.children.flatMap(leavesUnder) : [n];
+const depth = n => ancestors(n).length;
+const catOf = n => ancestors(n)[1];
+
+// Frequently Used – simulated; in production from the store's sales history.
+const FAV_NAMES = ['Hot Fix Application','Change Laces Plain Color','Refresh','Resole','Complete Bag Cleaning','Hand Embroidery'];
+const FAV = { name:'Frequently Used', fav:true, gid:'fav', parent:ROOT, children:FAV_NAMES.map(n=>SERVICES.find(s=>s.name===n)).filter(Boolean) };
+byId.fav = FAV;
+
+// Sections for very long flat lists (The Cobbler › Boots/Shoes, 98 items). Needs Golden Goose sign-off.
+const SECTIONS = [
+  ['Bags & Small Leather', /^(?!.*(shoe|shine|sneaker|boot)).*(\bbag|purse|wallet|weekender|standard size)/i],
+  ['Belts', /\bbelt/i],
+  ['Heels & Tips', /heel|tips?\b|glissoir/i],
+  ['Soles & Construction', /sole|relast|stitch|gw,|blake|cemented|insole|stretch|patch/i],
+  ['Cleaning & Shine', /clean|shampoo|shine|uv\b/i],
+  ['Colour & Restoration', /colou?r|restor|plating/i],
+];
+function sectionize(list){
+  if (list.length < 20 || list.some(isGroup)) return null;
+  const out = SECTIONS.map(([t])=>({t,items:[]})); const other={t:'Other',items:[]};
+  list.forEach(s=>{ const i=SECTIONS.findIndex(([,re])=>re.test(s.name)); (i<0?other:out[i]).items.push(s); });
+  return [...out, other].filter(x=>x.items.length);
+}
+
+/* ================= state ================= */
+const S = { device:'tablet', screen:'cart', cart:[], draft:new Map(), at:FAV, query:'', tried:false, modal:null, dir:'' };
+const app = document.getElementById('app');
+const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num = v => { const n = parseFloat(String(v??'').replace(/[^\d.]/g,'')); return isNaN(n)?null:n; };
+const money = v => v==null ? '' : '$' + (+v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const phone = () => app.clientWidth <= 600;
+const priceOk = d => (num(d.price)||0) > 0;
+const selUnder = g => g.fav ? g.children.filter(s=>S.draft.has(s.id)).length : leavesUnder(g).filter(s=>S.draft.has(s.id)).length;
+const total = () => [...S.draft.values()].reduce((a,d)=>a+(num(d.price)||0),0);
+const plural = (n,w) => `${n} ${w}${n===1?'':'s'}`;
+const rx = w => w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const hl = (text, words) => { let t=esc(text); if(!words?.length) return t; return t.replace(new RegExp('('+words.map(rx).join('|')+')','gi'),'<mark>$1</mark>'); };
+const dirty = () => { const a=[...S.draft.keys()].sort().join(), b=S.cart.map(c=>c.id).sort().join(); return a!==b || [...S.draft].some(([id,d])=>{ const c=S.cart.find(x=>x.id===id); return c && (num(d.price)!==c.price || (d.note||'').trim()!==c.note); }); };
+const today = new Date();
+const ord = d => d+(['th','st','nd','rd'][(d%100>10&&d%100<14)||d%10>3?0:d%10]);
+const dateLine = d => `${d.toLocaleDateString('en-US',{month:'long'})} ${ord(d.getDate())} ${d.getFullYear()}`;
+
+/* ================= CART ================= */
+function toolbar({title, dm, sub, right, back='Back', backAct='noop', line}){
+  return `<header class="toolbar ${line?'toolbar--line':''}">
+    <button class="tb-back" data-act="${backAct}">${I.back}<span>${esc(back)}</span></button>
+    <div class="tb-center"><div class="tb-title ${dm?'tb-title--dm':''}">${esc(title)}</div>${sub?`<div class="tb-sub">${esc(sub)}</div>`:''}</div>
+    <div class="tb-right" id="tbr">${right||''}</div>
+  </header>`;
+}
+function renderCart(){
+  const sub = S.cart.reduce((a,c)=>a+(+c.price||0),0);
+  const tax = sub - sub/1.22;
+  const svcRows = S.cart.map(c=>{ const n=byId[c.id]; return `<button class="cservice" data-act="edit-cart" data-id="${c.id}">
+      <span class="cservice__txt"><span class="cservice__name">${esc(n.name)}</span><span class="cservice__sub">${esc(pathText(n))}${n.sku?' · '+esc(n.sku):''}</span>${c.note?`<span class="cservice__note">“${esc(c.note)}”</span>`:''}</span>
+      <span class="cservice__price">${money(c.price)}</span><span class="cservice__chev">${I.chev}</span></button>`; }).join('');
+  app.innerHTML = `
+  ${toolbar({title:'Test User', dm:true, right:`<span class="tb-more" aria-label="More">${I.more}</span>`})}
+  <div class="subhead"><div class="subhead__date"><span>${today.toLocaleDateString('en-US',{weekday:'long'})}</span><span>${dateLine(today)}</span></div><div class="pay">${money(sub)}</div></div>
+  <div class="search"><label class="search__box">${I.search}<input placeholder="Enter or Scan barcode" aria-label="Enter or scan barcode"></label><span class="search__scan">${I.barcode}</span></div>
+  <main class="cart-body">
+    <div class="cart-left"><div class="carry"><b>Carry Out</b><span>XY Retail Test</span></div></div>
+    <div class="cart-right">
+      <section class="csec"><div class="csec__label">Service</div>
+        ${S.cart.length?`<div class="cgroup cgroup--inset">${svcRows}<button class="clink" data-act="open-picker">Add or Edit Services</button></div>`:`<div class="cgroup"><button class="clink" data-act="open-picker">Add Service</button></div>`}</section>
+      <section class="csec"><div class="csec__label">Notes</div><div class="cgroup"><button class="clink">Add Note</button></div></section>
+      <section class="csec"><div class="csec__label">Discounts and Promos</div><div class="cgroup cgroup--inset">
+        <div class="crow crow--link crow--h46">Coupon Discount</div>
+        <div class="crow crow--link">Add Discount<span>${I.scanner}</span></div></div></section>
+      <section class="csec"><div class="csec__label">Omnichannel Reason</div><div class="cgroup cgroup--inset"><div class="cselect">Select Reason${I.down}</div></div></section>
+      <section class="csec csec--last"><div class="cgroup cgroup--inset">
+        ${[['Subtotals',sub],['Discounts',0],['Shipping',0]].map(([k,v])=>`<div class="crow"><span>${k}</span><span class="val">${money(v)}</span></div>`).join('')}
+        <div class="crow crow--muted">***Taxes of ${money(tax)} are included***</div>
+        ${[['Total',sub],['Paid',0],['Due',sub]].map(([k,v])=>`<div class="crow"><span>${k}</span><span class="val">${money(v)}</span></div>`).join('')}
+      </div></section>
+    </div>
+  </main>
+  <nav class="tabbar"><div class="tabbar__in"><span class="tab">${I.user}admin120</span><span class="tab tab--on">${I.bag}Sales</span><span class="tab">${I.ret}Returns</span><span class="tab">${I.tag}Products</span><span class="tab">${I.vert}More</span></div></nav>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>`;
+}
+
+/* ================= SELECT SERVICE ================= */
+function openPicker(){
+  S.draft = new Map(S.cart.map(c=>[c.id,{price:money(c.price),note:c.note}]));
+  S.query=''; S.tried=false; S.modal=null; S.dir='';
+  S.at = phone() ? ROOT : FAV;
+  S.screen='picker'; render();
+}
+function upTarget(){
+  if (S.at===ROOT || (S.at.fav && !phone())) return null;
+  if (S.at.fav) return ROOT;
+  let p=S.at.parent; while(p && p.parent && passThrough(p)) p=p.parent;
+  if (p===ROOT && !phone()) return null;
+  return p;
+}
+function renderPicker(){
+  app.innerHTML = `
+  ${toolbar({title:'Select Service', sub:'Select Date', backAct:'back', line:true})}
+  <div class="search">
+    <label class="search__box">${I.search}<input id="q" type="text" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Search service, SKU or scan" aria-label="Search services by name or SKU" value="${esc(S.query)}">
+      <button class="search__clear" data-act="clear" ${S.query?'':'hidden'}>Clear</button></label>
+    <button class="search__scan" data-act="scan" aria-label="Scan barcode">${I.barcode}</button>
+  </div>
+  <div class="menu" id="menu"></div>
+  <div class="tray" id="tray" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>`;
+  renderMenu(); renderChrome();
+  if (S.modal) openModal(S.modal);
+}
+const commitLabel = () => S.cart.length ? 'Update Cart' : 'Add to Cart';
+const missing = () => [...S.draft.values()].filter(d=>!priceOk(d)).length;
+function renderChrome(){
+  const n=S.draft.size;
+  const r=document.getElementById('tbr');
+  if(r) r.innerHTML = (n || S.cart.length) ? `<button class="tb-done" data-act="done">${commitLabel()}${n?` (${n})`:''}</button>` : '';
+  const t=document.getElementById('tray'); if(!t) return;
+  t.hidden = !n;
+  t.innerHTML = n ? `<div class="tray__sum"><div class="tray__n">${plural(n,'service')} selected</div><div class="tray__t tnum">${money(total())}${missing()?` · <span class="tray__warn">${missing()} need${missing()>1?'':'s'} a price</span>`:''}</div></div><button class="btn-ghost" data-act="review">Review</button>` : '';
+  // rail counters
+  document.querySelectorAll('[data-count]').forEach(el=>{ const g=byId[el.dataset.count]; el.outerHTML = countFor(g); });
+}
+function countFor(g){ const n=selUnder(g), tot=g.fav?g.children.length:g.total; return `<span class="ritem__cnt" data-count="${g.gid}">${n?`<span class="pill tnum" aria-label="${n} selected">${n}</span>`:''}<span class="ritem__n tnum" aria-label="${tot} services">${tot}</span></span>`; }
+function railItem(g, on){
+  return `<button class="ritem ${on?'ritem--on':''}" data-act="go" data-id="${g.gid}" ${on?'aria-current="true"':''}>
+    <span class="ritem__l">${catIcon(g.fav?'fav':g.name)}<span class="ritem__name">${esc(g.name)}</span></span>${countFor(g)}</button>`;
+}
+function renderMenu(){
+  const el=document.getElementById('menu'); if(!el) return;
+  const cat = S.at.fav ? FAV : catOf(S.at);
+  const keep = document.getElementById('scroll')?.scrollTop;
+  el.innerHTML = `
+   <nav class="rail" aria-label="Categories">${[FAV,...ROOT.children].map(c=>railItem(c, c===cat && !S.query)).join('')}</nav>
+   <section class="pane"><div class="pane__scroll ${S.dir?'anim-'+S.dir:''}" id="scroll">${paneHead()}${body()}</div></section>`;
+  el.querySelectorAll('.list').forEach(l=>l.classList.toggle('list--sel', !!l.querySelector('.sel')));
+  // v5: Back names its destination (parent level, or Cart at the top level)
+  const bl=document.querySelector('.tb-back span'); if(bl){ const up=S.query?null:upTarget(); bl.textContent = S.query ? 'Back' : up ? (up===ROOT?'All Services':up.name) : 'Cart'; }
+  if (!S.dir && keep!=null) document.getElementById('scroll').scrollTop = keep;
+  S.dir='';
+}
+function paneHead(){
+  if (S.query){
+    return `<div class="phd phd--search"><h1 class="phd__title">Results</h1><div class="phd__path">for “${esc(S.query)}”</div></div>`;
+  }
+  if (S.at===ROOT) return `<div class="phd"><h1 class="phd__title">All Services</h1><div class="phd__path">${plural(SERVICES.length,'service')} in ${ROOT.children.length} categories</div></div>`;
+  if (S.at.fav) return `<div class="phd"><h1 class="phd__title">Frequently Used</h1><div class="phd__path">Most booked in this store</div></div>`;
+  const cr = crumbs(S.at); cr.pop();
+  const path = cr.length
+    ? cr.map(g=>`<button class="crumb" data-act="go" data-id="${g.gid}">${esc(g.name)}</button>`).join('<span class="crumb-sep">›</span>') + `<span class="crumb-sep">·</span><span>${plural(S.at.total,'service')}</span>`
+    : `<span>${plural(S.at.total,'service')}</span>`;
+  return `<div class="phd"><h1 class="phd__title">${esc(S.at.name)}</h1><div class="phd__path">${path}</div></div>`;
+}
+function groupRow(g, words){
+  const t=descend(g), n=selUnder(g);
+  const icon = g.parent===ROOT ? catIcon(g.name) : '';
+  return `<button class="row" data-act="go" data-id="${t.gid}">${icon}
+    <span class="row__txt"><span class="row__name">${hl(g.name, words)}</span><span class="row__sub">${words?esc(crumbs(g).slice(0,-1).map(x=>x.name).join(' › ')||'Category')+' · ':''}${plural(g.total,'service')}</span></span>
+    ${n?`<span class="pill tnum" aria-label="${n} selected">${n}</span>`:''}<span class="row__chev">${I.chev}</span></button>`;
+}
+function svcRow(s, opts={}){
+  const d=S.draft.get(s.id), on=!!d, bad=on&&S.tried&&!priceOk(d);
+  const subParts = [];
+  if (opts.path) subParts.push(hl(pathText(s), opts.words));
+  if (s.sku) subParts.push(hl(s.sku, opts.words));
+  const sub = subParts.length ? subParts.join(' · ') : '';
+  const subHtml = sub ? `<span class="row__sub">${sub}</span>` : `<span class="row__sub row__sub--todo">SKU to be assigned</span>`;
+  const head = `<button class="row" data-act="toggle" data-id="${s.id}" role="checkbox" aria-checked="${on}">
+      <span class="check">${I.check}</span>
+      <span class="row__txt"><span class="row__name">${hl(s.name, opts.words)}</span>${subHtml}</span>
+      ${on?'':(s.price!=null?`<span class="row__price tnum">${money(s.price)}</span>`:`<span class="row__price row__price--none">Set price</span>`)}
+    </button>`;
+  if (!on) return `<div data-svc="${s.id}">${head}
+    <div class="edit edit--preview">
+      <label class="fld fld--price"><span class="fld__l">Price</span><input class="fld__in tnum" inputmode="decimal" data-f="price" data-id="${s.id}" value="${s.price!=null?money(s.price):''}" placeholder="$0.00"></label>
+      <label class="fld fld--note"><span class="fld__l">Note</span><input class="fld__in" data-f="note" data-id="${s.id}" value="" placeholder="e.g. pick up Friday"></label>
+    </div></div>`;
+  return `<div class="sel" data-svc="${s.id}">${head}
+    <div class="edit">
+      <label class="fld fld--price ${bad?'fld--err':''}"><span class="fld__l">Price</span><input class="fld__in tnum" inputmode="decimal" data-f="price" data-id="${s.id}" value="${esc(d.price)}" placeholder="$0.00" ${bad?`aria-invalid="true" aria-describedby="e-${s.id}"`:''}></label>
+      <label class="fld fld--note"><span class="fld__l">Note</span><input class="fld__in" data-f="note" data-id="${s.id}" value="${esc(d.note)}" placeholder="e.g. pick up Friday"></label>
+    </div>
+    ${bad?`<div class="ferr" id="e-${s.id}">Enter a price to add this service</div>`:''}
+  </div>`;
+}
+function body(){
+  if (S.query){
+    const words=S.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const svcs=SERVICES.filter(s=>{const h=(s.name+' '+(s.sku||'')+' '+pathText(s)).toLowerCase(); return words.every(w=>h.includes(w));});
+    const groups=[]; // Figma 09: categories are no longer listed in search results
+    if(!svcs.length&&!groups.length) return `<div class="empty"><b>No services match “${esc(S.query)}”</b>Try one word, like “laces” or “resole”, or scan the SKU.</div>`;
+    return `<div class="list">
+      ${groups.length?`<div class="slabel">Categories</div>${groups.slice(0,5).map(g=>groupRow(g,words)).join('')}`:''}
+      ${svcs.length?`<div class="slabel">Services · ${svcs.length}</div>${svcs.map(s=>svcRow(s,{path:true,words})).join('')}`:''}</div>`;
+  }
+  if (S.at===ROOT) // phone home
+    return `<div class="list"><div class="slabel">Frequently Used</div>${FAV.children.map(s=>svcRow(s,{path:true})).join('')}
+      <div class="slabel">Categories</div><div class="cats">${ROOT.children.map(g=>groupRow(g)).join('')}</div></div>`;
+  if (S.at.fav) return `<div class="list">${FAV.children.map(s=>svcRow(s,{path:false})).join('')}</div>`;
+  const kids=S.at.children, secs=sectionize(kids);
+  if (secs) return `<div class="list">${secs.map(sec=>`<div class="slabel">${esc(sec.t)} · ${sec.items.length}</div>${sec.items.map(s=>svcRow(s)).join('')}`).join('')}</div>`;
+  const groups=kids.filter(isGroup), svcs=kids.filter(k=>!isGroup(k));
+  if (groups.length && svcs.length)
+    return `<div class="list"><div class="slabel">Services</div>${svcs.map(s=>svcRow(s)).join('')}<div class="slabel">More in ${esc(S.at.name)}</div>${groups.map(g=>groupRow(g)).join('')}</div>`;
+  return `<div class="list">${kids.map(k=>isGroup(k)?groupRow(k):svcRow(k)).join('')}</div>`;
+}
+
+/* ================= dialogs ================= */
+function reviewHtml(){
+  const ids=[...S.draft.keys()];
+  const editing = S.cart.length>0;
+  return `<div class="scrim" data-act="scrim"><div class="dialog review" role="dialog" aria-modal="true" aria-labelledby="dt">
+    <div class="dialog__hd"><div class="dialog__t" id="dt">Selected Services</div><div class="dialog__help">Check the price and add a note for the workshop before adding to the cart.</div></div>
+    <button class="dialog__x" data-act="close" aria-label="Close">${I.x24}</button>
+    <div class="dialog__bd">${ids.length? ids.map(id=>{ const s=byId[id], d=S.draft.get(id), bad=S.tried&&!priceOk(d); return `<div class="item ${bad?'item--err':''}">
+        <div class="item__hd"><div class="item__txt"><span class="item__name">${esc(s.name)}</span><span class="item__sub">${esc(pathText(s))}${s.sku?' · '+esc(s.sku):''}</span></div>
+          <button class="item__rm" data-act="remove" data-id="${id}" aria-label="Remove ${esc(s.name)}">${I.close}</button></div>
+        <div class="edit">
+          <label class="fld fld--price ${bad?'fld--err':''}"><span class="fld__l">Price</span><input class="fld__in tnum" inputmode="decimal" data-f="price" data-id="${id}" value="${esc(d.price)}" placeholder="$0.00" ${bad?`aria-invalid="true" aria-describedby="de-${id}"`:''}></label>
+          <label class="fld fld--note"><span class="fld__l">Note</span><input class="fld__in" data-f="note" data-id="${id}" value="${esc(d.note)}" placeholder="e.g. pick up Friday"></label>
+        </div>
+        ${bad?`<div class="ferr" id="de-${id}">Enter a price to add this service</div>`:''}
+      </div>`; }).join('') : `<div class="empty"><b>No services selected</b>${editing?`Tap ${commitLabel()} to remove all services from the cart.`:'Pick services from the menu.'}</div>`}</div>
+    <div class="dialog__ft"><div><div class="dialog__n">${ids.length} selected</div><div class="dialog__tot tnum" id="dtot">${money(total())}</div></div>
+      <button class="btn-primary" data-act="commit">${commitLabel()}${ids.length?` (${ids.length})`:''}</button></div>
+  </div></div>`;
+}
+function confirmHtml(){
+  const n=S.draft.size;
+  return `<div class="scrim" data-act="scrim"><div class="dialog confirm" role="alertdialog" aria-modal="true" aria-labelledby="ct" aria-describedby="cd">
+    <div class="dialog__hd"><div class="dialog__t" id="ct">Discard changes?</div></div>
+    <div class="dialog__bd" id="cd">${S.cart.length?'Your changes to the services in this cart will be lost.':`${plural(n,'selected service')} won’t be added to the cart.`}</div>
+    <div class="dialog__ft"><button class="btn-primary" data-act="close">Keep Selecting</button><button class="btn-text btn-text--red" data-act="discard">Discard</button></div>
+  </div></div>`;
+}
+function openModal(kind){
+  S.modal=kind; app.querySelector('.scrim')?.remove();
+  app.insertAdjacentHTML('beforeend', kind==='review'?reviewHtml():confirmHtml());
+  const sc=app.querySelector('.scrim'); sc.style.animation='none';
+  (app.querySelector('.scrim .fld--err input') || app.querySelector('.scrim [data-act=close]'))?.focus();
+}
+function refreshModal(){ if(!S.modal) return; app.querySelector('.scrim')?.remove(); app.insertAdjacentHTML('beforeend', S.modal==='review'?reviewHtml():confirmHtml()); app.querySelector('.scrim').style.animation='none'; app.querySelector('.dialog').style.animation='none'; }
+function closeModal(){ S.modal=null; app.querySelector('.scrim')?.remove(); renderMenu(); renderChrome(); }
+
+/* ================= actions ================= */
+function setQuery(v){ S.query=v; const q=document.getElementById('q'); if(q && q.value!==v) q.value=v; const b=app.querySelector('.search__clear'); if(b) b.hidden=!v; }
+function go(id){
+  const n=byId[id]; if(!n) return;
+  const target = n.fav ? n : descend(n);
+  S.dir = S.at===target ? '' : (depth(target)>depth(S.at) || (S.at.fav && !target.fav) ? 'fwd' : 'back');
+  S.at=target; setQuery('');
+  renderMenu();
+  document.getElementById('scroll').scrollTop=0;
+}
+function back(){
+  if (S.query){ setQuery(''); renderMenu(); return; }
+  const up = upTarget();
+  if (up){ S.dir='back'; S.at=up; renderMenu(); return; }
+  if (dirty()) { openModal('confirm'); return; }
+  exitPicker();
+}
+function exitPicker(){ S.modal=null; S.screen='cart'; render(); }
+function toggle(id){
+  const s=byId[id];
+  if(S.draft.has(id)) S.draft.delete(id); else S.draft.set(id,{price:s.price!=null?money(s.price):'',note:''});
+  renderMenu(); renderChrome();
+  if (S.draft.has(id) && s.price==null) app.querySelector(`[data-svc="${id}"] [data-f=price]`)?.focus();
+}
+function commit(){
+  const miss=[...S.draft.entries()].filter(([,d])=>!priceOk(d));
+  if (miss.length){ S.tried=true; if(S.modal!=='review') openModal('review'); else refreshModal(); renderMenu();
+    app.querySelector(`.scrim [data-f=price][data-id="${miss[0][0]}"]`)?.focus();
+    toast(`Add a price for ${plural(miss.length,'service')}`); return; }
+  const prev=S.cart.length;
+  S.cart=[...S.draft.entries()].map(([id,d])=>({id,price:num(d.price),note:(d.note||'').trim()}));
+  exitPicker();
+  const n=S.cart.length;
+  if(n) toast(prev?`Cart updated · ${plural(n,'service')}`:`${plural(n,'service')} added to the cart`); else if(prev) toast('Services removed from the cart');
+}
+function scan(sku){
+  const pool=SERVICES.filter(s=>s.sku&&!S.draft.has(s.id));
+  const s=(sku&&SERVICES.find(p=>p.sku===sku)) || pool.find(p=>p.sku==='XSNPI.XS0598') || pool[Math.floor(Math.random()*pool.length)]; if(!s) return;
+  if(!S.draft.has(s.id)) S.draft.set(s.id,{price:s.price!=null?money(s.price):'',note:''});
+  S.dir='fwd'; S.at=descend(s.parent); setQuery('');
+  renderMenu(); renderChrome();
+  app.querySelector(`[data-svc="${s.id}"]`)?.scrollIntoView({block:'center'});
+  toast(`Scanned ${s.sku} · ${s.name} selected`);
+}
+let tt; function toast(m){ const t=document.getElementById('toast'); if(!t) return; t.textContent=m; t.classList.add('toast--on'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('toast--on'),2600); }
+
+app.addEventListener('click', e=>{
+  const b=e.target.closest('[data-act]'); if(!b) return; const a=b.dataset.act, id=b.dataset.id;
+  if(a==='scrim'){ if(e.target===b) closeModal(); return; }
+  if(a==='open-picker') openPicker();
+  else if(a==='edit-cart'){ openPicker(); openModal('review'); }
+  else if(a==='back') back();
+  else if(a==='go') go(id);
+  else if(a==='toggle') toggle(id);
+  else if(a==='done'||a==='commit') commit();
+  else if(a==='scan') scan();
+  else if(a==='review') openModal('review');
+  else if(a==='close') closeModal();
+  else if(a==='discard') exitPicker();
+  else if(a==='remove'){ S.draft.delete(id); refreshModal(); renderChrome(); }
+  else if(a==='clear'){ e.preventDefault(); setQuery(''); renderMenu(); document.getElementById('q')?.focus(); }
+});
+app.addEventListener('input', e=>{
+  const t=e.target;
+  if(t.id==='q'){ setQuery(t.value); S.dir=''; renderMenu(); return; }
+  if(t.dataset.f){ const d=S.draft.get(t.dataset.id); if(!d) return; d[t.dataset.f]=t.value;
+    if(t.dataset.f==='price'){ renderChrome(); const st=document.getElementById('dtot'); if(st) st.textContent=money(total());
+      if(S.tried&&priceOk(d)){ const f=t.closest('.fld'); f.classList.remove('fld--err'); t.removeAttribute('aria-invalid'); f.parentElement.parentElement.querySelector('.ferr')?.remove(); } } }
+});
+app.addEventListener('focusin', e=>{ const t=e.target; if(!t.dataset?.f) return;
+  if(t.dataset.id && !S.draft.has(t.dataset.id) && t.closest('.edit--preview')){ const sv=byId[t.dataset.id], f=t.dataset.f;
+    S.draft.set(sv.id,{price:sv.price!=null?money(sv.price):'',note:''}); renderMenu(); renderChrome();
+    const n=app.querySelector(`[data-svc="${sv.id}"] [data-f="${f}"]`); if(n){ n.focus(); if(f==='price') n.select(); } return; }
+  if(t.dataset.f==='price') t.select(); });
+app.addEventListener('focusout', e=>{ const t=e.target; if(t.dataset?.f==='price'){ const d=S.draft.get(t.dataset.id); const v=num(t.value); if(d&&v!=null){ d.price=money(v); t.value=d.price; } } });
+app.addEventListener('keydown', e=>{
+  if(e.key==='Escape'){ if(S.modal) closeModal(); else if(e.target.id==='q'){ setQuery(''); renderMenu(); } }
+  if(e.key==='Enter' && e.target.id==='q'){ const sku=SERVICES.find(s=>s.sku && s.sku.toLowerCase()===S.query.trim().toLowerCase()); if(sku) scan(sku.sku); }
+});
+
+/* ================= render + prototype scenarios ================= */
+function fit(){ app.style.transform = S.device==='phone' ? `scale(${Math.min(1,(innerHeight-40)/844,(innerWidth-40)/390)})` : ''; }
+function render(){ app.dataset.device=S.device; if(S.screen==='cart') renderCart(); else renderPicker(); fit(); syncProto(); }
+const proto=document.getElementById('proto');
+function syncProto(){ proto.querySelectorAll('[data-ctl=device] button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.device)); }
+const svc = name => SERVICES.find(s=>s.name===name);
+const grp = path => { let n=ROOT; for(const p of path.split(' > ')) n=n.children.find(c=>c.name===p); return n; };
+const pick = (...names) => new Map(names.map(n=>{ const s=svc(n); return [s.id,{price:s.price!=null?money(s.price):'',note:''}]; }));
+const base = () => ({screen:'cart',cart:[],draft:new Map(),at:FAV,query:'',tried:false,modal:null,dir:''});
+const SCEN = [
+  ['01','Cart · no services', ()=>({})],
+  ['02','Select Service · Frequently Used', ()=>({screen:'picker'})],
+  ['03','Service selected · price & note', ()=>({screen:'picker', draft:pick('Hot Fix Application')})],
+  ['04','Category · Co-Creation (level 2)', ()=>({screen:'picker', at:grp('Co-Creation')})],
+  ['05','Mixed level · Co-Creation › Application', ()=>({screen:'picker', at:grp('Co-Creation > Application'), draft:pick('Studs Application')})],
+  ['06','Level 4 · Application › Patch', ()=>({screen:'picker', at:grp('Co-Creation > Application > Patch')})],
+  ['07','Long list in sections · The Cobbler', ()=>({screen:'picker', at:descend(grp('The Cobbler'))})],
+  ['08','No price in file · Arts & Crafts › Workshop', ()=>({screen:'picker', at:svc('Clay').parent, draft:pick('Clay')})],
+  ['09','Search results · “laces”', ()=>({screen:'picker', query:'laces'})],
+  ['10','Search · no results', ()=>({screen:'picker', query:'monogram'})],
+  ['11','Review sheet', ()=>({screen:'picker', draft:pick('Studs Application','Hot Fix Application'), modal:'review'})],
+  ['12','Review · missing price error', ()=>{ const d=pick('Studs Application','Bag Hardware Replacement'); [...d.values()][1].price=''; return {screen:'picker', at:grp('Co-Creation > Application'), draft:d, tried:true, modal:'review'}; }],
+  ['13','Discard changes?', ()=>({screen:'picker', draft:pick('Hot Fix Application','Resole'), modal:'confirm'})],
+  ['14','Cart · with services', ()=>({cart:[{id:svc('Studs Application').id,price:60,note:'Pick up Friday'},{id:svc('Hot Fix Application').id,price:svc('Hot Fix Application').price,note:''}]})],
+];
+document.getElementById('scenarios').innerHTML = SCEN.map(([k,t],i)=>`<button class="proto__sc" data-sc="${i}"><b>${k}</b>${t}</button>`).join('');
+proto.addEventListener('click', e=>{
+  const seg=e.target.closest('[data-ctl=device] button'), ctl=e.target.closest('[data-ctl]')?.dataset.ctl, sc=e.target.closest('[data-sc]');
+  if(seg){ S.device=seg.dataset.v; app.dataset.device=S.device; if(phone()&&S.at===FAV&&S.screen==='picker') S.at=ROOT; if(!phone()&&S.at===ROOT) S.at=FAV; render(); return; }
+  if(ctl==='toggle'){ proto.classList.toggle('proto--open'); proto.querySelector('.proto__fab').setAttribute('aria-expanded',proto.classList.contains('proto--open')); }
+  if(sc){ proto.classList.remove('proto--open'); proto.querySelector('.proto__fab').setAttribute('aria-expanded','false'); const st=Object.assign(base(), SCEN[+sc.dataset.sc][2]()); const dev=S.device; Object.assign(S, st, {device:dev});
+    app.dataset.device=dev; if(phone() && S.at===FAV && S.screen==='picker' && !S.modal) S.at=ROOT; render(); }
+});
+addEventListener('resize', fit);
+document.addEventListener('click', e=>{ if(!proto.contains(e.target) && proto.classList.contains('proto--open')){ proto.classList.remove('proto--open'); proto.querySelector('.proto__fab').setAttribute('aria-expanded','false'); } });
+const qp=new URLSearchParams(location.search);
+if(qp.has('embed')) proto.style.display='none';
+if(qp.has('sc')){ const st=Object.assign(base(), SCEN[+qp.get('sc')][2]()); Object.assign(S, st); }
+render();
+})();
+</script>
+</body>
+</html>

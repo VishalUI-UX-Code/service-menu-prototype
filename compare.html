@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Figma vs prototype · Service Menu v4</title>
+<style>
+body{margin:0;background:#1e1e1e;color:#eee;font:14px -apple-system,system-ui,sans-serif;padding:24px}
+h1{font-size:18px;margin:0 0 4px}p{margin:0 0 24px;color:#999}
+.pair{margin-bottom:40px}.pair h2{font-size:14px;margin:0 0 10px;color:#ccc}
+.cols{display:flex;gap:16px}
+.col{flex:1;min-width:0}.col b{display:block;font-size:12px;color:#888;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+.box{position:relative;width:100%;aspect-ratio:1440/934;overflow:hidden;border:1px solid #333;background:#000}
+.box img{position:absolute;left:0;top:0;width:100%;transform:translateY(calc(-90/934*100%))}
+.box img.full{transform:none}
+.box iframe{position:absolute;left:0;top:0;width:1440px;height:934px;border:0;transform-origin:0 0}
+.dlg{aspect-ratio:844/648}
+</style></head><body>
+<h1>Figma vs prototype (v4), at 1440 × 934</h1>
+<p>Left: Figma frame (browser bar cropped). Right: the live prototype at the same size.</p>
+<div id="out"></div>
+<script>
+const P=[['01 Cart (no services)','figma-ref/01-cart.png',0],['02 Select Service','figma-ref/02-menu.png',1],['03 Row selected','figma-ref/03-application.png',2],['06 Review sheet (missing price)','figma-ref/06-review.png',11]];
+out.innerHTML=P.map(([t,img,sc])=>`<div class="pair"><h2>${t}</h2><div class="cols">
+ <div class="col"><b>Figma</b><div class="box ${sc===11?'dlg':''}"><img class="${sc===11?'full':''}" src="${img}"></div></div>
+ <div class="col"><b>Prototype</b><div class="box"><iframe src="v4-figma.html?embed&sc=${sc}" loading="lazy"></iframe></div></div></div></div>`).join('');
+const fitF=()=>document.querySelectorAll('.box iframe').forEach(f=>f.style.transform=`scale(${f.parentElement.clientWidth/1440})`);
+addEventListener('resize',fitF);fitF();
+</script></body></html>

@@ -1,0 +1,16 @@
+{
+  "name": "service-menu-prototype",
+  "version": "0.5.0",
+  "private": true,
+  "type": "module",
+  "description": "Stylist POS — multi-level Service Menu prototype (XYPOS-2200, Golden Goose). Plain HTML/CSS/JS, live POS type system.",
+  "scripts": {
+    "dev": "PORT=5204 ENTRY=v5-pos-type.html node scripts/dev-server.mjs",
+    "build": "node scripts/build.mjs",
+    "dev:gate": "npm run build && npx wrangler dev",
+    "deploy": "npm run build && npx wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.161.0"
+  }
+}

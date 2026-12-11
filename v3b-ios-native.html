@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Service Menu B</title>
+<style>
+/* Version B · polished iOS-native.
+   Keeps the live Stylist POS shell (colours, system font, navbar, search + scan, tab bar, cart lists).
+   Adds: iOS push navigation, inset-grouped lists, clear blue selection, category icons, selection tray + review sheet,
+   Frequently used, sectioned long lists, search highlighting, tap feedback, focus rings, reduced motion. */
+:root{
+  --page:#1d1d26; --surface:#24252d; --surface-2:#2c2d36; --bar:#393a3d; --search:#24262c; --sheet:#24252d;
+  --text:#ffffff; --text-2:#d1d1d6; --text-3:#98989f; --label:#8e8e93;
+  --hair:rgba(255,255,255,.09); --hair-bar:#626366; --field:#7c7c80;
+  --blue:#409cff; --blue-bar:#5ab0ff; --blue-tint:rgba(64,156,255,.10); --green:#30d158; --red:#ff6961; --staging:#c8873a;
+  --font:-apple-system, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Ubuntu, sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#0e0e13;color:var(--text);font-family:var(--font);font-size:17px;line-height:22px;-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}
+svg{display:block;flex:none}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:8px}
+.num{font-variant-numeric:tabular-nums}
+
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+.app{position:relative;background:var(--page);display:flex;flex-direction:column;overflow:hidden}
+.app[data-device=tablet]{width:100vw;height:100vh}
+.app[data-device=phone]{width:390px;height:844px;border-radius:44px;box-shadow:0 0 0 10px #2a2a30,0 0 0 11px #3a3a42,0 25px 50px #00000080;transform-origin:center}
+.staging{flex:none;height:15px;background:var(--staging);color:#2b1a05;font-size:10px;line-height:15px;font-weight:600;text-align:center;letter-spacing:.3px;text-transform:uppercase;white-space:nowrap;overflow:hidden}
+.app[data-device=phone] .staging{height:44px;padding-top:26px;border-radius:44px 44px 0 0}
+
+/* navbar */
+.navbar{flex:none;height:52px;padding:0 8px;background:var(--bar);display:grid;grid-template-columns:1fr minmax(0,auto) 1fr;align-items:center;gap:8px;border-bottom:.5px solid var(--hair-bar)}
+.navbar__c{text-align:center;font-size:17px;font-weight:600;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+.app[data-device=phone] .navbar__c{max-width:170px}
+.navbar__sub{display:block;font-size:11px;line-height:13px;font-weight:400;color:var(--text-3);letter-spacing:.4px}
+.navbar__l{justify-self:start;min-width:0;display:flex}
+.navbar__r{justify-self:end;display:flex}
+.nlink{color:var(--blue-bar);font-size:17px;height:44px;min-width:44px;display:inline-flex;align-items:center;gap:4px;padding:0 8px;border-radius:8px;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;transition:opacity .15s}
+.nlink span{overflow:hidden;text-overflow:ellipsis}
+.nlink--strong{font-weight:600}
+.nlink:active{opacity:.45}
+.nicon{width:44px;height:44px;display:grid;place-items:center}
+
+/* search */
+.sbar{flex:none;display:flex;gap:8px;padding:10px 12px;background:var(--page)}
+.sbar__box{flex:1;min-width:0;height:44px;background:var(--search);border:1px solid rgba(108,109,113,.35);border-radius:10px;display:flex;align-items:center;gap:8px;padding:0 6px 0 12px;transition:border-color .15s}
+.sbar__box:focus-within{border-color:var(--blue)}
+.sbar__box input{flex:1;min-width:0;height:100%;background:none;border:0;outline:0;font-size:17px}
+.sbar__box input::placeholder{color:var(--label)}
+.sbar__cancel{color:var(--blue);font-size:15px;height:44px;padding:0 8px}
+.sbar__cancel[hidden]{display:none}
+.sbar__scan{flex:none;width:56px;height:44px;background:var(--search);border:1px solid rgba(108,109,113,.35);border-radius:10px;display:grid;place-items:center;transition:background-color .15s}
+.sbar__scan:active{background:#30323a}
+.cart .sbar{padding:0;border-bottom:.5px solid var(--hair)}
+.cart .sbar__box,.cart .sbar__scan{border:0;border-radius:0;height:54px}
+.cart .sbar__scan{width:80px;border-left:.5px solid var(--hair)}
+
+/* ---------- cart ---------- */
+.phead{flex:none;height:60px;padding:0 15px;background:var(--bar);display:flex;align-items:center;justify-content:space-between}
+.phead__date{font-size:14px;line-height:19px;color:var(--text-2)}
+.paybtn{min-width:120px;height:46px;padding:0 14px;border-radius:10px;background:var(--green);color:#fff;font-size:24px;line-height:46px;font-weight:300;text-align:center}
+.cbody{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;padding:16px 28px 28px 16px}
+.app[data-device=phone] .cbody{grid-template-columns:1fr;gap:4px;padding:12px 16px 24px}
+.ccol{display:flex;flex-direction:column;min-width:0}
+.ctitle{font-size:13px;line-height:16px;color:var(--label);text-transform:uppercase;letter-spacing:.3px;margin:20px 16px 8px}
+.ccol > .ctitle:first-child{margin-top:4px}
+.carry{background:var(--surface);border-radius:12px;padding:12px 16px}
+.carry b{display:block;font-weight:400}
+.carry span{font-size:14px;color:var(--text-2)}
+.note-area{height:44px}
+
+/* inset grouped list */
+.group{background:var(--surface);border-radius:12px;overflow:hidden}
+.cell{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:10px 16px;transition:background-color .12s}
+button.cell:active,.cell--tap:active{background:rgba(255,255,255,.06)}
+.cell + .cell::before,.cell + .svc::before,.svc + .cell::before,.svc + .svc::before{content:"";position:absolute;top:0;right:0;left:var(--inset,16px);height:.5px;background:var(--hair)}
+.svc{position:relative}
+.cell__txt{flex:1;min-width:0}
+.cell__title{display:block;font-size:17px;line-height:22px}
+.cell__sub{display:block;font-size:13px;line-height:18px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell__note{display:block;font-size:13px;line-height:18px;color:var(--text-2)}
+.cell__price{font-size:17px;color:var(--text-2);white-space:nowrap}
+.cell--link{color:var(--blue)}
+.chev{color:#6d6d72}
+.pill{min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:var(--blue);color:#fff;font-size:13px;line-height:22px;font-weight:600;text-align:center}
+.meta{font-size:15px;color:var(--text-3)}
+.tile{width:32px;height:32px;flex:none;border-radius:8px;background:#30313a;display:grid;place-items:center;color:var(--text-2)}
+.tile--fav{background:rgba(255,204,0,.14);color:#ffcc00}
+
+/* section headers inside lists */
+.shead{font-size:13px;line-height:16px;color:var(--label);text-transform:uppercase;letter-spacing:.3px;padding:22px 16px 8px}
+.scroll > .shead:first-child{padding-top:8px}
+
+/* service row */
+.check{width:24px;height:24px;flex:none;border-radius:50%;border:1.5px solid var(--field);display:grid;place-items:center;color:transparent;transition:background-color .15s,border-color .15s,transform .15s var(--ease)}
+.svc--on .check{background:var(--blue);border-color:var(--blue);color:#fff;animation:pop .22s var(--ease)}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.svc--on{background:var(--blue-tint)}
+.svc--on .cell__title{font-weight:500}
+.svc .cell{min-height:60px}
+.edit{display:grid;grid-template-columns:150px 1fr;gap:10px;padding:0 16px 14px 52px}
+.app[data-device=phone] .edit{grid-template-columns:116px 1fr}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld__l{font-size:12px;line-height:16px;color:var(--text-3)}
+.fld input{width:100%;height:44px;padding:0 12px;border:1px solid var(--field);border-radius:10px;background:var(--page);font-size:17px;outline:0;transition:border-color .15s}
+.fld input:focus{border-color:var(--blue)}
+.fld input::placeholder{color:#6d6d72}
+.fld--err input{border-color:var(--red)}
+.err{grid-column:1/-1;color:var(--red);font-size:13px;line-height:18px}
+mark{background:none;color:var(--blue);font-weight:600}
+
+/* picker layout */
+.mbody{flex:1;min-height:0;display:flex}
+.rail{flex:none;width:248px;overflow:auto;padding:4px 0 24px 12px;border-right:.5px solid var(--hair)}
+.ritem{width:100%;display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 12px;margin-bottom:2px;border-radius:10px 0 0 10px;transition:background-color .12s}
+.ritem:active{background:rgba(255,255,255,.05)}
+.ritem--on{background:var(--surface)}
+.ritem__name{flex:1;min-width:0;font-size:17px}
+.ritem--on .ritem__name{font-weight:500}
+.rsep{height:.5px;background:var(--hair);margin:8px 12px 8px 12px}
+.pane{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+.phd{flex:none;padding:6px 20px 4px}
+.phd__back{color:var(--blue);font-size:17px;height:40px;min-width:44px;display:inline-flex;align-items:center;gap:4px;margin-left:-6px;padding:0 6px;border-radius:8px;transition:opacity .15s;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phd__back:active{opacity:.45}
+.phd__title{font-size:28px;line-height:34px;font-weight:700;letter-spacing:.2px}
+.phd__path{font-size:13px;color:var(--text-3);margin-top:2px}
+.scroll{flex:1;min-height:0;overflow:auto;padding:8px 20px 24px}
+.app[data-device=phone] .scroll{padding:4px 16px 24px}
+.app[data-device=phone] .phd{padding:10px 16px 4px}
+.anim-fwd{animation:inR .24s var(--ease)}
+.anim-back{animation:inL .24s var(--ease)}
+@keyframes inR{from{transform:translateX(28px);opacity:0}to{transform:none;opacity:1}}
+@keyframes inL{from{transform:translateX(-28px);opacity:0}to{transform:none;opacity:1}}
+.empty{padding:36px 16px;text-align:center;color:var(--text-2)}
+.empty b{display:block;color:#fff;font-weight:600;margin-bottom:4px}
+
+/* selection tray (toolbar) */
+.tray{flex:none;display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--bar);border-top:.5px solid var(--hair-bar);transform:translateY(0);transition:transform .2s var(--ease)}
+.tray[hidden]{display:none}
+.app[data-device=phone] .tray{padding-bottom:30px}
+.tray__sum{flex:1;min-width:0}
+.tray__n{font-weight:600}
+.tray__t{font-size:13px;color:var(--text-3)}
+.btn{height:44px;padding:0 18px;border-radius:10px;font-size:17px;font-weight:600;transition:opacity .15s,background-color .15s}
+.btn:active{opacity:.6}
+.btn--ghost{color:var(--blue-bar);background:rgba(64,156,255,.14)}
+.btn--primary{color:#fff;background:var(--blue)}
+
+/* review sheet */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:10;animation:fade .2s}
+.app[data-device=tablet] .scrim{align-items:center}
+@keyframes fade{from{opacity:0}}
+.sheet{width:100%;max-height:82%;background:var(--sheet);border-radius:14px 14px 0 0;display:flex;flex-direction:column;animation:up .26s var(--ease)}
+.app[data-device=tablet] .sheet{width:min(620px,92%);border-radius:14px;max-height:80%}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet__hd{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:8px;border-bottom:.5px solid var(--hair)}
+.sheet__t{font-weight:600;text-align:center}
+.sheet__bd{flex:1;min-height:0;overflow:auto;padding:12px 16px 20px}
+.sheet .group{background:var(--surface-2)}
+.sheet .fld input{background:var(--surface)}
+.sheet__ft{flex:none;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-top:.5px solid var(--hair)}
+.app[data-device=phone] .sheet__ft{padding-bottom:30px}
+.rm{width:44px;height:44px;display:grid;place-items:center;color:var(--text-3);border-radius:10px}
+.rm:active{background:rgba(255,255,255,.06)}
+
+.tabbar{flex:none;height:60px;background:var(--bar);display:grid;grid-template-columns:repeat(6,1fr);padding:4px 30px 0}
+.app[data-device=phone] .tabbar{height:84px;padding:4px 8px 24px;grid-template-columns:repeat(5,1fr)}
+.app[data-device=phone] .tab--more{display:none}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#929292;font-size:10px;line-height:14px}
+.tab--on{color:#fff}
+
+.toast{position:absolute;left:50%;bottom:88px;transform:translate(-50%,8px);opacity:0;pointer-events:none;background:#3a3b44;border-radius:22px;padding:10px 18px;width:max-content;max-width:calc(100% - 32px);text-align:center;font-size:15px;transition:opacity .2s,transform .2s var(--ease);z-index:20;box-shadow:0 8px 24px #0006}
+.toast--on{opacity:1;transform:translate(-50%,0)}
+
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+
+/* prototype controls (not part of the design) */
+.proto{position:fixed;right:8px;top:0;z-index:50;font:12px/16px var(--font)}
+.proto__btn{height:15px;padding:0 8px;border-radius:0 0 6px 6px;background:#f5f5f7;color:#111;font-size:10px;line-height:15px;font-weight:700}
+.proto__panel{position:absolute;right:0;top:20px;width:270px;background:#f5f5f7;color:#111;border-radius:12px;padding:12px;box-shadow:0 10px 30px #0008;display:none}
+.proto--open .proto__panel{display:block}
+.proto__panel h4{font-size:12px;margin:8px 0 4px;color:#555;font-weight:600}
+.proto__panel h4:first-child{margin-top:0}
+.seg{display:flex;background:#e2e2e6;border-radius:8px;padding:2px}
+.seg button{flex:1;height:28px;border-radius:6px;font-size:12px;color:#333;text-align:center}
+.seg button[aria-pressed=true]{background:#fff;color:#000;font-weight:600;box-shadow:0 1px 2px #0002}
+.proto__note{margin-top:10px;color:#666}
+.proto__reset{margin-top:8px;color:#0a64d6;font-weight:600}
+</style>
+</head>
+<body>
+<div id="stage"><div class="app" id="app" data-device="tablet"></div></div>
+
+<div class="proto" id="proto">
+  <div class="proto__panel" role="dialog" aria-label="Prototype controls">
+    <h4>Device</h4>
+    <div class="seg" data-ctl="device"><button data-v="tablet">Tablet</button><button data-v="phone">Phone</button></div>
+    <div class="proto__note">Version B · polished iOS-native. XYPOS-2200, 210 ON services from the Golden Goose file.<br><br>Simulated for the demo: “Frequently used” (would come from store sales history) and the sections inside The Cobbler (suggested grouping, needs Golden Goose sign-off).</div>
+    <button class="proto__reset" data-ctl="reset">Reset prototype</button>
+  </div>
+  <button class="proto__btn" data-ctl="toggle">PROTOTYPE</button>
+</div>
+
+<script src="data.js"></script>
+<script>
+(() => {
+/* ================= data ================= */
+const ROOT = window.SERVICE_MENU;
+const byId = {}; let gid = 0;
+(function walk(n, parent){
+  n.parent = parent;
+  if (n.children){ n.gid='g'+(gid++); byId[n.gid]=n; n.children.forEach(c=>walk(c,n)); n.total=n.children.reduce((a,c)=>a+(c.children?c.total:1),0); }
+  else byId[n.id]=n;
+})(ROOT, null);
+const SERVICES = Object.values(byId).filter(n=>!n.children);
+const isGroup = n => !!n.children;
+const passThrough = n => isGroup(n) && n.children.length===1 && isGroup(n.children[0]);
+const descend = n => { while (passThrough(n)) n=n.children[0]; return n; };
+const ancestors = n => { const a=[]; while(n){ a.unshift(n); n=n.parent; } return a; };
+const norm = s => s.replace(/\s/g,'').toLowerCase();
+const crumbs = n => ancestors(n).slice(1).filter(g=>!(g.parent && norm(g.name)===norm(g.parent.name)));
+const pathText = n => crumbs(n.parent).map(g=>g.name).join(' › ');
+const leavesUnder = n => isGroup(n) ? n.children.flatMap(leavesUnder) : [n];
+const depth = n => ancestors(n).length;
+const catOf = n => ancestors(n)[1];
+
+// "Frequently used" — simulated; in production this comes from the store's sales history.
+const FAV_NAMES = ['Change Laces Plain Color','Refresh','Resole','Complete Bag Cleaning','Hand Embroidery','Change Star Leather'];
+const FAV = { name:'Frequently Used', fav:true, gid:'fav', parent:ROOT, children:FAV_NAMES.map(n=>SERVICES.find(s=>s.name===n)).filter(Boolean) };
+byId.fav = FAV;
+
+// Suggested sections for very long flat lists (The Cobbler). Needs Golden Goose sign-off.
+const SECTIONS = [
+  ['Bags & Small Leather', /^(?!.*(shoe|shine|sneaker|boot)).*(\bbag|purse|wallet|weekender|standard size)/i],
+  ['Belts', /\bbelt/i],
+  ['Heels & Tips', /heel|tips?\b|glissoir/i],
+  ['Soles & Construction', /sole|relast|stitch|gw,|blake|cemented|insole|stretch|patch/i],
+  ['Cleaning & Shine', /clean|shampoo|shine|uv\b/i],
+  ['Colour & Restoration', /colou?r|restor|plating/i],
+];
+function sectionize(list){
+  if (list.length < 20 || list.some(isGroup)) return null;
+  const out = SECTIONS.map(([t])=>({t,items:[]})); const other={t:'Other',items:[]};
+  list.forEach(s=>{ const i=SECTIONS.findIndex(([,re])=>re.test(s.name)); (i<0?other:out[i]).items.push(s); });
+  return [...out, other].filter(x=>x.items.length);
+}
+
+/* ================= icons (Lucide-style, 1.75 stroke) ================= */
+const ic = (d, s=18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const CAT_ICON = {
+  'Co-Creation': '<path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
+  'Arts & Crafts': '<circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A5.6 5.6 0 0 0 22 9.8C22 5.5 17.5 2 12 2z"/>',
+  'Event': '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  '1OF1': '<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M11 3 8 9l4 12 4-12-3-6M2 9h20"/>',
+  'MTO': '<path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0z"/><path d="m14.5 12.5 2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2"/>',
+  'Repair': '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',
+  'The Cobbler': '<path d="m15 12-8.4 8.4a2.1 2.1 0 1 1-3-3L12 9"/><path d="M17.6 15 22 10.6M20.9 11.7l-1.3-1.3c-.6-.6-.9-1.3-.9-2.1V7.1l-2.3-2.3a5.6 5.6 0 0 0-4-1.6H9l.9.9a6.6 6.6 0 0 1 2 4.7v1.6l2 2h1.2c.8 0 1.6.3 2.1.9l1.3 1.3"/>',
+};
+const I = {
+  star: ic('<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/>',18),
+  chev:'<svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="m1 1 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  back:'<svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  check:'<svg width="13" height="10" viewBox="0 0 13 10" aria-hidden="true"><path d="M1.5 5.2 4.8 8.5 11.5 1.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  search: ic('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',18).replace('currentColor','#8e8e93'),
+  scan:'<svg width="22" height="14" viewBox="0 0 22 14" fill="currentColor" aria-hidden="true"><rect width="2" height="14"/><rect x="3.5" width="1" height="14"/><rect x="6" width="2" height="14"/><rect x="9.5" width="1" height="14"/><rect x="12" width="3" height="14"/><rect x="16.5" width="1" height="14"/><rect x="19" width="2.5" height="14"/></svg>',
+  x: ic('<path d="M18 6 6 18M6 6l12 12"/>',18),
+  menu:'<svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="#c7c7cc" stroke-width="1.2" aria-hidden="true"><path d="M0 1h22M0 8h22M0 15h22"/></svg>',
+  dots:'<svg width="22" height="6" viewBox="0 0 22 6" fill="none" stroke="#fff" stroke-width="1" aria-hidden="true"><circle cx="3" cy="3" r="2.3"/><circle cx="11" cy="3" r="2.3"/><circle cx="19" cy="3" r="2.3"/></svg>',
+  user:'<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7.5" r="4.5"/><path d="M3 21c0-5 4-7.5 9-7.5s9 2.5 9 7.5z"/></svg>',
+  bag:'<svg width="20" height="22" viewBox="0 0 24 26" fill="currentColor"><path d="M4 7h16l1.5 18h-19z"/><path d="M8 9V6a4 4 0 0 1 8 0v3" fill="none" stroke="#393a3d" stroke-width="2"/></svg>',
+  ret:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v5h-5"/></svg>',
+  tag:'<svg width="22" height="20" viewBox="0 0 24 22" fill="currentColor"><path d="M2 10V2h8l12 12-8 8z"/><circle cx="6.5" cy="6.5" r="1.6" fill="#393a3d"/></svg>',
+  more:'<svg width="20" height="18" viewBox="0 0 24 20" fill="currentColor"><path d="M10 2 2 9l8 7v-4.5c5.5 0 9 1.5 12 6-1-7-5-11.5-12-11.5z"/></svg>',
+  down:'<svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="m1 1 5 5 5-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+};
+const catIcon = n => n.fav ? `<span class="tile tile--fav">${I.star}</span>` : `<span class="tile">${ic(CAT_ICON[n.name]||'<circle cx="12" cy="12" r="8"/>')}</span>`;
+
+/* ================= state ================= */
+const S = { device:'tablet', screen:'cart', cart:[], draft:new Map(), at:FAV, query:'', tried:false, sheet:false, dir:'' };
+const app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num = v => { const n = parseFloat(String(v??'').replace(/[^\d.]/g,'')); return isNaN(n)?null:n; };
+const money = v => v==null ? '' : '$' + (+v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const phone = () => S.device==='phone';
+const priceOk = d => (num(d.price)||0) > 0;
+const selUnder = g => leavesUnder(g).filter(s=>S.draft.has(s.id)).length;
+const total = () => [...S.draft.values()].reduce((a,d)=>a+(num(d.price)||0),0);
+const hl = (text, words) => { let t=esc(text); if(!words?.length) return t; const re=new RegExp('('+words.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi'); return t.replace(re,'<mark>$1</mark>'); };
+
+/* ================= CART ================= */
+function renderCart(){
+  const sub = S.cart.reduce((a,c)=>a+(+c.price||0),0);
+  const rows = S.cart.map(c=>{ const n=byId[c.id]; return `<div class="cell"><span class="cell__txt"><span class="cell__title">${esc(n.name)}</span>
+      <span class="cell__sub">${esc(n.sku || crumbs(n.parent).slice(-1)[0]?.name || '')}</span>${c.note?`<span class="cell__note">${esc(c.note)}</span>`:''}</span><span class="cell__price num">${money(c.price)}</span></div>`; }).join('');
+  app.className='app cart';
+  app.innerHTML = `
+  <div class="staging">Staging Golden Goose New York Madison Test</div>
+  <div class="navbar"><div class="navbar__l"><span class="nicon">${I.menu}</span></div><div class="navbar__c" style="font-weight:400">Tap to Select customer</div><div class="navbar__r"><span class="nicon">${I.dots}</span></div></div>
+  <div class="phead"><div class="phead__date">Wednesday<br>December 9th 2026</div><div class="paybtn num">${money(sub)}</div></div>
+  <div class="sbar"><label class="sbar__box">${I.search}<input placeholder="Enter or Scan barcode" aria-label="Enter or scan barcode"></label><span class="sbar__scan">${I.scan}</span></div>
+  <div class="cbody">
+    <div class="ccol"><div class="carry"><b>Carry Out</b><span>Golden Goose New York Madison Test</span></div></div>
+    <div class="ccol">
+      <div class="ctitle">Services</div>
+      <div class="group">${rows}<button class="cell cell--link" data-act="open-picker">${S.cart.length?'Edit Services':'Add Service'}</button></div>
+      <div class="ctitle">Note</div>
+      <div class="group"><div class="cell cell--link">Add Note</div><div class="cell note-area"></div></div>
+      <div class="ctitle">Discounts and Promos</div>
+      <div class="group"><div class="cell cell--link" style="justify-content:space-between">Add Discount<span style="color:#fff">${I.scan}</span></div></div>
+      <div class="ctitle">Client Engagement</div>
+      <div class="group"><div class="cell" style="justify-content:space-between">Select Reason${I.down}</div></div>
+      <div class="ctitle" aria-hidden="true" style="visibility:hidden">Totals</div>
+      <div class="group">${[['Subtotal',sub],['Discount',0],['Shipping',0],['Taxes',0],['Total',sub],['Paid',0],['Due',sub]].map(([k,v])=>`<div class="cell" style="justify-content:space-between"><span>${k}</span><span class="num">${money(v)}</span></div>`).join('')}</div>
+    </div>
+  </div>
+  <div class="tabbar"><span class="tab">${I.user}Admin 186</span><span class="tab tab--on">${I.bag}Sales</span><span class="tab">${I.ret}Returns</span><span class="tab">${I.scan}Scan</span><span class="tab">${I.tag}Products</span><span class="tab tab--more">${I.more}More</span></div>
+  <div class="toast" id="toast" role="status"></div>`;
+}
+
+/* ================= SELECT SERVICE ================= */
+function openPicker(){
+  S.draft = new Map(S.cart.map(c=>[c.id,{price:money(c.price),note:c.note}]));
+  S.query=''; S.tried=false; S.sheet=false; S.dir='';
+  if (phone() && S.at===FAV) S.at = ROOT;
+  if (!phone() && S.at===ROOT) S.at = FAV;
+  S.screen='picker'; render();
+}
+function upTarget(){
+  if (S.at===ROOT) return null;
+  if (S.at.fav) return phone() ? ROOT : null;
+  let p=S.at.parent; while(p && p.parent && passThrough(p)) p=p.parent;
+  if (!phone() && p===ROOT) return null;
+  return p;
+}
+const levelTitle = n => n===ROOT ? 'Services' : n.name;
+
+function renderPicker(){
+  const up = upTarget();
+  const left = phone() && up
+    ? `<button class="nlink" data-act="go" data-id="${up.gid}" aria-label="Back to ${esc(levelTitle(up))}">${I.back}<span>${esc(levelTitle(up))}</span></button>`
+    : `<button class="nlink" data-act="cancel">${I.back}<span>Back</span></button>`;
+  const title = phone() && !S.query ? levelTitle(S.at) : 'Select Service';
+  app.className='app';
+  app.innerHTML = `
+  <div class="staging">Staging Golden Goose New York Madison Test</div>
+  <div class="navbar">
+    <div class="navbar__l">${left}</div>
+    <div class="navbar__c">${esc(title)}<span class="navbar__sub">Select Date</span></div>
+    <div class="navbar__r" id="navr"></div>
+  </div>
+  <div class="sbar">
+    <label class="sbar__box">${I.search}<input id="q" type="text" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Search service, SKU or scan" aria-label="Search services by name or SKU" value="${esc(S.query)}">
+      <button class="sbar__cancel" data-act="clear" ${S.query?'':'hidden'}>Cancel</button></label>
+    <button class="sbar__scan" data-act="scan" aria-label="Scan barcode">${I.scan}</button>
+  </div>
+  <div class="mbody" id="mbody"></div>
+  <div class="tray" id="tray" hidden></div>
+  <div class="toast" id="toast" role="status"></div>
+  ${S.sheet?sheetHtml():''}`;
+  renderBody(); renderChrome();
+}
+function renderChrome(){
+  const n=S.draft.size;
+  const r=document.getElementById('navr'); if(r) r.innerHTML = (n||S.cart.length) ? `<button class="nlink nlink--strong" data-act="done">Done${n?` (${n})`:''}</button>` : '';
+  const t=document.getElementById('tray'); if(!t) return;
+  t.hidden = !n;
+  t.innerHTML = n ? `<div class="tray__sum"><div class="tray__n">${n} service${n>1?'s':''} selected</div><div class="tray__t num">${money(total())}</div></div><button class="btn btn--ghost" data-act="review">Review</button>` : '';
+}
+function renderBody(){
+  const el=document.getElementById('mbody'); if(!el) return;
+  const rail=!phone();
+  const cat = S.at.fav ? FAV : catOf(S.at);
+  el.innerHTML = `
+   ${rail?`<nav class="rail" aria-label="Categories">
+      <button class="ritem ${cat===FAV&&!S.query?'ritem--on':''}" data-act="go" data-id="fav">${catIcon(FAV)}<span class="ritem__name">Frequently Used</span>${pillFor(FAV)}</button>
+      <div class="rsep"></div>
+      ${ROOT.children.map(c=>`<button class="ritem ${c===cat&&!S.query?'ritem--on':''}" data-act="go" data-id="${c.gid}" aria-current="${c===cat}">${catIcon(c)}<span class="ritem__name">${esc(c.name)}</span>${pillFor(c)}</button>`).join('')}
+    </nav>`:''}
+   <div class="pane">${paneHead()}<div class="scroll ${S.dir?'anim-'+S.dir:''}" id="scroll">${body()}</div></div>`;
+  S.dir='';
+}
+function pillFor(g){ const n = g.fav ? g.children.filter(s=>S.draft.has(s.id)).length : selUnder(g); return n ? `<span class="pill num" aria-label="${n} selected">${n}</span>` : `<span class="meta num">${g.fav?'':g.total}</span>`; }
+
+function paneHead(){
+  if (S.query) return '';
+  if (phone()) return S.at===ROOT ? '' : `<div class="phd"><div class="phd__path">${esc(crumbs(S.at).slice(0,-1).map(g=>g.name).join(' › '))}</div></div>`;
+  const up=upTarget();
+  const path = S.at.fav ? 'Most booked in this store' : crumbs(S.at).slice(0,-1).map(g=>g.name).join(' › ');
+  return `<div class="phd">${up?`<button class="phd__back" data-act="go" data-id="${up.gid}">${I.back}<span>${esc(levelTitle(up))}</span></button>`:''}
+    <h1 class="phd__title">${esc(levelTitle(S.at))}</h1>${path&&up?'':`<div class="phd__path">${esc(path)}</div>`}</div>`;
+}
+
+function groupCell(g){
+  const t=descend(g), n=selUnder(g);
+  const icon = g.parent===ROOT ? catIcon(g) : '';
+  return `<button class="cell" data-act="go" data-id="${t.gid}" style="--inset:${icon?'60px':'16px'}">${icon}
+    <span class="cell__txt"><span class="cell__title">${esc(g.name)}</span><span class="cell__sub">${g.total} service${g.total>1?'s':''}</span></span>
+    ${n?`<span class="pill num" aria-label="${n} selected">${n}</span>`:''}<span class="chev">${I.chev}</span></button>`;
+}
+function svcCell(s, opts={}){
+  const d=S.draft.get(s.id), on=!!d, bad=on&&S.tried&&!priceOk(d);
+  const sub = opts.path ? `${hl(pathText(s), opts.words)}${s.sku?' · '+hl(s.sku, opts.words):''}` : (s.sku ? esc(s.sku) : '');
+  return `<div class="svc ${on?'svc--on':''}" data-svc="${s.id}" style="--inset:52px">
+    <button class="cell" data-act="toggle" data-id="${s.id}" role="checkbox" aria-checked="${on}">
+      <span class="check">${I.check}</span>
+      <span class="cell__txt"><span class="cell__title">${hl(s.name, opts.words)}</span>${sub?`<span class="cell__sub">${sub}</span>`:''}</span>
+      ${on?'':`<span class="cell__price num">${s.price!=null?money(s.price):''}</span>`}
+    </button>
+    ${on?`<div class="edit">
+      <label class="fld ${bad?'fld--err':''}"><span class="fld__l">Price</span><input class="num" inputmode="decimal" data-f="price" data-id="${s.id}" value="${esc(d.price||'')}" placeholder="$0.00" ${bad?`aria-invalid="true" aria-describedby="e-${s.id}"`:''}></label>
+      <label class="fld"><span class="fld__l">Note <span style="color:#6d6d72">(optional)</span></span><input data-f="note" data-id="${s.id}" value="${esc(d.note||'')}" placeholder="e.g. pick up Friday"></label>
+      ${bad?`<span class="err" id="e-${s.id}">Enter a price to add this service</span>`:''}
+      ${!s.sku?`<span class="err" style="color:var(--text-3)">SKU to be assigned by Golden Goose</span>`:''}
+    </div>`:''}
+  </div>`;
+}
+function body(){
+  if (S.query){
+    const words=S.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const svcs=SERVICES.filter(s=>{const h=(s.name+' '+(s.sku||'')+' '+pathText(s)).toLowerCase(); return words.every(w=>h.includes(w));});
+    const groups=Object.values(byId).filter(g=>isGroup(g)&&g!==ROOT&&!g.fav&&!passThrough(g)&&words.every(w=>g.name.toLowerCase().includes(w)));
+    if(!svcs.length&&!groups.length) return `<div class="empty"><b>No services match “${esc(S.query)}”</b>Try one word, like “laces” or “resole”, or scan the SKU.</div>`;
+    return `${groups.length?`<div class="shead">Categories</div><div class="group">${groups.slice(0,5).map(groupCell).join('')}</div>`:''}
+      ${svcs.length?`<div class="shead">Services · ${svcs.length}</div><div class="group">${svcs.map(s=>svcCell(s,{path:true,words})).join('')}</div>`:''}`;
+  }
+  if (S.at===ROOT){ // phone top level
+    return `<div class="shead">Frequently Used</div><div class="group">${FAV.children.map(s=>svcCell(s,{path:true})).join('')}</div>
+      <div class="shead">All Categories</div><div class="group">${ROOT.children.map(groupCell).join('')}</div>`;
+  }
+  if (S.at.fav) return `<div class="group">${FAV.children.map(s=>svcCell(s,{path:true})).join('')}</div>`;
+  const kids=S.at.children, secs=sectionize(kids);
+  if (secs) return secs.map(sec=>`<div class="shead">${esc(sec.t)} · ${sec.items.length}</div><div class="group">${sec.items.map(s=>svcCell(s)).join('')}</div>`).join('');
+  const groups=kids.filter(isGroup), svcs=kids.filter(k=>!isGroup(k));
+  if (groups.length && svcs.length) return `<div class="shead">Services</div><div class="group">${svcs.map(s=>svcCell(s)).join('')}</div><div class="shead">More in ${esc(S.at.name)}</div><div class="group">${groups.map(groupCell).join('')}</div>`;
+  return `<div class="group">${kids.map(k=>isGroup(k)?groupCell(k):svcCell(k)).join('')}</div>`;
+}
+
+/* ================= review sheet ================= */
+function sheetHtml(){
+  const ids=[...S.draft.keys()];
+  return `<div class="scrim" data-act="close-sheet-bg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t">
+    <div class="sheet__hd"><span></span><div class="sheet__t" id="sh-t">Selected Services</div><div style="justify-self:end"><button class="nlink" data-act="close-sheet">Close</button></div></div>
+    <div class="sheet__bd">${ids.length?`<div class="group">${ids.map(id=>{ const s=byId[id], d=S.draft.get(id), bad=S.tried&&!priceOk(d); return `<div class="svc svc--on" style="--inset:16px">
+        <div class="cell"><span class="cell__txt"><span class="cell__title">${esc(s.name)}</span><span class="cell__sub">${esc(pathText(s))}${s.sku?' · '+esc(s.sku):''}</span></span>
+        <button class="rm" data-act="remove" data-id="${id}" aria-label="Remove ${esc(s.name)}">${I.x}</button></div>
+        <div class="edit" style="padding-left:16px">
+          <label class="fld ${bad?'fld--err':''}"><span class="fld__l">Price</span><input class="num" inputmode="decimal" data-f="price" data-id="${id}" value="${esc(d.price||'')}" placeholder="$0.00" ${bad?`aria-invalid="true" aria-describedby="se-${id}"`:''}></label>
+          <label class="fld"><span class="fld__l">Note <span style="color:#6d6d72">(optional)</span></span><input data-f="note" data-id="${id}" value="${esc(d.note||'')}" placeholder="e.g. pick up Friday"></label>
+          ${bad?`<span class="err" id="se-${id}">Enter a price to add this service</span>`:''}
+        </div></div>`; }).join('')}</div>`:`<div class="empty"><b>Nothing selected</b>Pick services from the menu.</div>`}</div>
+    <div class="sheet__ft"><div><div class="tray__n">${ids.length} selected</div><div class="tray__t num" id="sheet-total">${money(total())}</div></div><button class="btn btn--primary" data-act="done">Add to Bag</button></div>
+  </div></div>`;
+}
+function openSheet(){ S.sheet=true; const old=app.querySelector('.scrim'); old?.remove(); app.insertAdjacentHTML('beforeend', sheetHtml()); app.querySelector('.sheet [data-act=close-sheet]').focus(); }
+function closeSheet(){ S.sheet=false; app.querySelector('.scrim')?.remove(); renderBody(); renderChrome(); }
+
+/* ================= actions ================= */
+function clearQuery(){ S.query=''; const q=document.getElementById('q'); if(q) q.value=''; const b=app.querySelector('.sbar__cancel'); if(b) b.hidden=true; }
+function go(id){
+  const n=byId[id]; if(!n) return;
+  const target = n.fav ? n : descend(n);
+  S.dir = S.at===target ? '' : (depth(target)>depth(S.at) || (S.at.fav && !target.fav) ? 'fwd' : 'back');
+  if (!phone() && S.at.fav!==target.fav && catOf(S.at)!==catOf(target)) S.dir='fwd';
+  S.at=target; clearQuery();
+  if (phone()) renderPicker(); else { renderBody(); }
+  const sc=document.getElementById('scroll'); if(sc) sc.scrollTop=0;
+}
+function toggle(id){
+  const s=byId[id]; const keep=document.getElementById('scroll')?.scrollTop;
+  if(S.draft.has(id)) S.draft.delete(id); else S.draft.set(id,{price:s.price!=null?money(s.price):'',note:''});
+  renderBody(); renderChrome();
+  const sc=document.getElementById('scroll'); if(sc&&keep!=null) sc.scrollTop=keep;
+}
+function done(){
+  const miss=[...S.draft.entries()].filter(([,d])=>!priceOk(d));
+  if (miss.length){ S.tried=true; openSheet(); renderBody();
+    const f=app.querySelector(`.sheet [data-f=price][data-id="${miss[0][0]}"]`); f?.focus();
+    toast(`Add a price for ${miss.length} service${miss.length>1?'s':''}`); return; }
+  const prev=S.cart.length;
+  S.cart=[...S.draft.entries()].map(([id,d])=>({id,price:num(d.price),note:(d.note||'').trim()}));
+  S.sheet=false; S.screen='cart'; render();
+  const n=S.cart.length; if(n) toast(`${n} service${n>1?'s':''} added to the bag`); else if(prev) toast('Services removed');
+}
+function scan(){
+  const pool=SERVICES.filter(s=>s.sku&&!S.draft.has(s.id));
+  const s=pool.find(p=>p.sku==='XSNPI.XS0598')||pool[Math.floor(Math.random()*pool.length)]; if(!s) return;
+  S.draft.set(s.id,{price:s.price!=null?money(s.price):'',note:''});
+  S.dir='fwd'; S.at=s.parent; clearQuery();
+  if (phone()) renderPicker(); else { renderBody(); renderChrome(); }
+  app.querySelector(`[data-svc="${s.id}"]`)?.scrollIntoView({block:'center'});
+  toast(`Scanned · ${s.name} added`);
+}
+let tt; function toast(m){ const t=document.getElementById('toast'); if(!t) return; t.textContent=m; t.classList.add('toast--on'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('toast--on'),2400); }
+
+app.addEventListener('click', e=>{
+  const b=e.target.closest('[data-act]'); if(!b) return; const a=b.dataset.act, id=b.dataset.id;
+  if(a==='close-sheet-bg'){ if(e.target===b) closeSheet(); return; }
+  if(a==='open-picker') openPicker();
+  else if(a==='cancel'){ S.screen='cart'; S.sheet=false; render(); }
+  else if(a==='go') go(id);
+  else if(a==='toggle') toggle(id);
+  else if(a==='done') done();
+  else if(a==='scan') scan();
+  else if(a==='review') openSheet();
+  else if(a==='close-sheet') closeSheet();
+  else if(a==='remove'){ S.draft.delete(id); openSheet(); renderChrome(); }
+  else if(a==='clear'){ e.preventDefault(); clearQuery(); if(phone()) renderPicker(); else renderBody(); }
+});
+app.addEventListener('input', e=>{
+  const t=e.target;
+  if(t.id==='q'){ S.query=t.value; app.querySelector('.sbar__cancel').hidden=!S.query; renderBody(); return; }
+  if(t.dataset.f){ const d=S.draft.get(t.dataset.id); if(!d) return; d[t.dataset.f]=t.value;
+    if(t.dataset.f==='price'){ renderChrome(); const st=document.getElementById('sheet-total'); if(st) st.textContent=money(total());
+      if(S.tried&&priceOk(d)){ t.closest('.fld').classList.remove('fld--err'); t.removeAttribute('aria-invalid'); t.closest('.edit').querySelector('.err:not([style])')?.remove(); } } }
+});
+app.addEventListener('focusout', e=>{ const t=e.target; if(t.dataset?.f==='price'){ const d=S.draft.get(t.dataset.id); const v=num(t.value); if(d&&v!=null){ d.price=money(v); t.value=d.price; } } });
+app.addEventListener('keydown', e=>{
+  if(e.target.id==='q'&&e.key==='Escape'){ clearQuery(); renderBody(); }
+  if(e.key==='Escape'&&S.sheet) closeSheet();
+});
+
+/* ================= render + prototype controls ================= */
+function fit(){ app.style.transform = phone() ? `scale(${Math.min(1,(innerHeight-40)/844,(innerWidth-40)/390)})` : ''; }
+function render(){ app.dataset.device=S.device; if(S.screen==='cart') renderCart(); else renderPicker(); fit(); syncProto(); }
+const proto=document.getElementById('proto');
+function syncProto(){ proto.querySelectorAll('[data-ctl=device] button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.device)); }
+proto.addEventListener('click', e=>{
+  const seg=e.target.closest('.seg button'), ctl=e.target.closest('[data-ctl]')?.dataset.ctl;
+  if(seg){ S.device=seg.dataset.v; if(phone()&&S.at===FAV) S.at=ROOT; if(!phone()&&S.at===ROOT) S.at=FAV; render(); return; }
+  if(ctl==='toggle') proto.classList.toggle('proto--open');
+  if(ctl==='reset'){ Object.assign(S,{screen:'cart',cart:[],draft:new Map(),at:phone()?ROOT:FAV,query:'',tried:false,sheet:false,dir:''}); render(); }
+});
+addEventListener('resize', fit);
+render();
+})();
+</script>
+</body>
+</html>
