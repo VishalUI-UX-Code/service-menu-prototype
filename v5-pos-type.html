@@ -464,22 +464,25 @@ mark{background:rgba(64,156,255,.28);color:var(--white);border-radius:3px;paddin
 .cline__tile .tile{width:42px;height:42px;border-radius:6px;border:1px solid var(--line-15)}
 .cline__tile .tile svg{width:22px;height:22px}
 .cline__sname{font-size:17px;line-height:23.8px;font-weight:400;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* ---------- Select Item (first step of Add Service) ---------- */
-.ipage{flex:1;overflow:auto;padding:16px 24px 24px}
-.ipage__in{display:flex;flex-direction:column;gap:14px;max-width:1076px;margin:0 auto}
-.ipage__hd{display:flex;flex-direction:column;gap:6px;padding:0 4px 4px}
-.ilist{background:var(--bar);border-radius:12px;overflow:hidden}
-.irow{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;text-align:left}
-.irow+.irow{border-top:1px solid var(--line)}
-.irow--all{padding-block:12px}
-.irow__all{font-size:17px;line-height:23.8px;font-weight:400;color:var(--white)}
-.irow .cline__img{width:46px;height:60px}
-.irow .cline__img svg{width:40px;height:40px}
-.check__dash{display:block;width:10px;height:2px;border-radius:1px;background:#fff}
-.irow--all[aria-checked=mixed] .check{background:var(--check-on);border:0}
-.irow:hover{background:var(--overlay)}
-.irow--on .check{background:var(--check-on);border:0}
-.irow--on .check svg{opacity:1}
+/* ---------- Service Item (first step of Add Service) – 1:1 with the POS screen ---------- */
+.spage{flex:1;overflow:auto;background:var(--bg);padding:35px 0 60px}
+.spage__label{padding:0 15px;margin-bottom:10px;font-size:13px;line-height:13px;font-weight:300;text-transform:uppercase;color:#6d6d72}
+.slist{background:var(--bar)}
+.srow{display:flex;align-items:stretch;width:100%;padding-left:15px;text-align:left;color:var(--white)}
+.srow__media{flex:none;display:flex;align-items:center;padding:9px 0 10px}
+.sbox{flex:none;width:30px;height:30px;border-radius:4px;border:1px solid #c7c7cc;display:flex;align-items:center;justify-content:center}
+.sbox svg{width:16px;height:16px;opacity:0}
+.srow--on .sbox{background:#393a3d;border-color:#393a3d}
+.srow--on .sbox svg{opacity:1}
+.srow__img{flex:none;width:40px;height:60px;margin-left:15px;border-radius:2px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.srow__img svg{width:38px;height:38px}
+.srow__inner{flex:1;min-width:0;margin-left:15px;padding:10px 15px 9px 0;display:flex;flex-direction:column;justify-content:center;box-shadow:inset 0 -1px 0 rgba(200,199,204,.15)}
+.srow:last-child .srow__inner{box-shadow:none}
+.srow__top{display:flex;align-items:flex-start;gap:20px}
+.srow__t{flex:1;min-width:0;font-size:17px;line-height:23.8px;font-weight:400;color:var(--white)}
+.srow__p{flex:none;padding-left:5px;font-size:17px;line-height:23.8px;font-weight:300;font-variant-numeric:tabular-nums}
+.srow__sub{display:flex;flex-wrap:wrap;column-gap:4px;font-size:14px;line-height:19.6px;font-weight:300;letter-spacing:.3px;color:var(--white)}
+.tb-done--off{opacity:.4}
 #app[data-mode=qa]{
   --bg:#1d1d26; --bar:#393a3d; --elev:#393a3d; --card:#24252d; --card-line:#3d3e43;
   --line:rgba(200,199,204,.15); --line-15:rgba(200,199,204,.15); --field:#24252d; --field-line:#393939;
@@ -522,10 +525,8 @@ mark{background:rgba(64,156,255,.28);color:var(--white);border-radius:3px;paddin
 #app[data-mode=qa] .item{background:#1d1d26;border-color:#3d3e43}
 #app[data-mode=qa] .toast{background:#292930;border-color:#3d3e43}
 #app[data-mode=qa] mark{background:rgba(64,156,255,.28)}
-#app[data-mode=qa] .ilist{background:#24252d}
-#app[data-mode=qa] .irow:hover{background:rgba(255,255,255,.04)}
-#app[data-mode=qa] .irow--all[aria-checked=mixed] .check,#app[data-mode=qa] .irow--on .check{background:#393a3d}
-#app[data-mode=qa] .ipage{background:#1d1d26}
+#app[data-mode=qa] .spage{background:#1d1d26}
+#app[data-mode=qa] .slist{background:#24252d}
 /* QA · designer corrections from Figma "Service Menu v5 · QA" (11 Dec 2026): padding + font weights */
 @container app (min-width:601px){
   #app[data-mode=qa] .toolbar{padding:6px 16px 6px 21px}
@@ -773,23 +774,21 @@ function renderCart(){
 
 /* ================= SELECT ITEM (first step of Add Service) ================= */
 function openItems(){ S.items = ITEMS.map(i=>i.id); S.modal=null; S.screen='items'; render(); }   // POS: every item starts ticked
-function renderItems(){
+function renderItems(){   // 1:1 with the POS "Service Item" screen (stylistdev → cart → Add Service)
   const n=S.items.length, all=n===ITEMS.length;
-  const row = (it)=>{ const on=S.items.includes(it.id); return `<button class="irow ${on?'irow--on':''}" data-act="pick-item" data-id="${it.id}" role="checkbox" aria-checked="${on}">
-      <span class="check">${I.check}</span>${thumb(it.kind)}
-      <span class="cline__txt"><span class="cline__name">${esc(it.name)}</span><span class="cline__meta">UPC: ${it.upc} · Code: ${it.code}</span><span class="cline__meta">Qty: 1 · Assoc: ${esc(it.assoc)} · Tax Rate: 22%</span></span>
-      <span class="cline__price tnum">${money(it.price)}</span></button>`; };
+  const row = (it)=>{ const on=S.items.includes(it.id); return `<button class="srow ${on?'srow--on':''}" data-act="pick-item" data-id="${it.id}" role="checkbox" aria-checked="${on}">
+      <span class="srow__media"><i class="sbox">${I.check}</i><span class="srow__img"><svg viewBox="0 0 62 62">${THUMB[it.kind]}</svg></span></span>
+      <span class="srow__inner"><span class="srow__top"><span class="srow__t">${esc(it.name)}</span><span class="srow__p">${money(it.price)}</span></span>
+        <span class="srow__sub"><span>UPC: ${it.upc}</span><span>Quantity: 1</span><span>Code: ${it.code}</span><span>Assoc: ${esc(it.assoc)}</span><span>Tax Rate:22%</span></span></span></button>`; };
   app.innerHTML = `
-  ${toolbar({title:'Select Item', sub:'For the service', back:'Cart', backAct:'items-back', line:true, right: n?`<button class="tb-done" data-act="items-next">Next (${n})</button>`:''})}
-  <main class="ipage"><div class="ipage__in">
-    <div class="ipage__hd"><div class="phd__title">Which items is the service for?</div><div class="phd__path">Pick one or more. The services you choose next are added to each item.</div></div>
-    <div class="slabel">Items</div>
-    <div class="ilist">
-      <button class="irow irow--all ${all?'irow--on':''}" data-act="pick-all" role="checkbox" aria-checked="${all?'true':n?'mixed':'false'}"><span class="check">${all?I.check:n?'<i class="check__dash"></i>':I.check}</span><span class="irow__all">Select All</span></button>
+  ${toolbar({title:'Service Item', back:'Back', backAct:'items-back', line:true, right:`<button class="tb-done ${n?'':'tb-done--off'}" data-act="items-next" ${n?'':'aria-disabled="true"'}>Next</button>`})}
+  <main class="spage">
+    <div class="spage__label">Items</div>
+    <div class="slist">
+      <button class="srow srow--all ${all?'srow--on':''}" data-act="pick-all" role="checkbox" aria-checked="${all}"><span class="srow__media"><i class="sbox">${I.check}</i></span><span class="srow__inner"><span class="srow__t">Select All</span></span></button>
       ${ITEMS.map(row).join('')}
     </div>
-  </div></main>
-  <div class="tray" id="tray" ${n?'':'hidden'}><div class="tray__sum"><div class="tray__n">${plural(n,'item')} selected</div><div class="tray__t">Next, choose the services</div></div><button class="btn-primary" data-act="items-next">Next</button></div>
+  </main>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>`;
 }
 
@@ -1008,7 +1007,7 @@ app.addEventListener('click', e=>{
   if(a==='scrim'){ if(e.target===b) closeModal(); return; }
   if(a==='open-items') openItems();
   else if(a==='pick-item'){ S.items = S.items.includes(id) ? S.items.filter(x=>x!==id) : ITEMS.map(i=>i.id).filter(x=>x===id||S.items.includes(x)); renderItems(); app.querySelector(`[data-id="${id}"]`)?.focus(); }
-  else if(a==='pick-all'){ S.items = S.items.length===ITEMS.length ? [] : ITEMS.map(i=>i.id); renderItems(); app.querySelector('.irow--all')?.focus(); }
+  else if(a==='pick-all'){ S.items = S.items.length===ITEMS.length ? [] : ITEMS.map(i=>i.id); renderItems(); app.querySelector('.srow--all')?.focus(); }
   else if(a==='items-next'){ if(S.items.length) openPicker(); }
   else if(a==='items-back') exitPicker();
   else if(a==='back') back();
