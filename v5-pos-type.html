@@ -354,12 +354,10 @@ mark{background:rgba(64,156,255,.28);color:var(--white);border-radius:3px;paddin
 /* scrollbars hidden everywhere; content still scrolls (trackpad, wheel, touch) */
 .pane__scroll,.rail,.cart-body,.dialog__bd{scrollbar-width:none;-ms-overflow-style:none}
 .pane__scroll::-webkit-scrollbar,.rail::-webkit-scrollbar,.cart-body::-webkit-scrollbar,.dialog__bd::-webkit-scrollbar{display:none}
-/* equal card heights: every name reserves two lines, cards stretch to the tallest in their row */
+/* card names: one line only, trimmed with "…" when longer than the card */
 @container app (min-width:601px){
-  .list,.list--sel{align-items:stretch}
-  .list>[data-svc]>.row .row__name{min-height:calc(2 * 23.8px)}
-  .list>.sel .edit{gap:16px}
-  .list>button.row .row__name{min-height:0}
+  .list>[data-svc]>.row .row__name,.list>button.row .row__name{display:block;-webkit-line-clamp:unset;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .list>[data-svc]>.row .row__txt,.list>button.row>.row__txt{min-width:0}
 }
 
 /* =====================================================================
