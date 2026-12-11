@@ -846,7 +846,7 @@ function renderMenu(){
    <section class="pane"><div class="pane__scroll ${S.dir?'anim-'+S.dir:''}" id="scroll">${paneHead()}${body()}</div></section>`;
   el.querySelectorAll('.list').forEach(l=>l.classList.toggle('list--sel', !!l.querySelector('.sel')));
   // v5: Back names its destination (parent level, or Cart at the top level)
-  const bl=document.querySelector('.tb-back span'); if(bl){ const up=S.query?null:upTarget(); bl.textContent = S.query ? 'Back' : up ? (up===ROOT?'All Services':up.name) : 'Cart'; }
+  const bl=document.querySelector('.tb-back span'); if(bl){ const up=S.query?null:upTarget(); bl.textContent = S.query ? 'Back' : up ? (up===ROOT?'All Services':up.name) : 'Back'; }   // top level goes back to Service Item
   if (!S.dir && keep!=null) document.getElementById('scroll').scrollTop = keep;
   S.dir='';
 }
@@ -1067,8 +1067,8 @@ const SCEN = [
   ['12','Review · missing price error', ()=>{ const d=pick('Studs Application','Bag Hardware Replacement'); [...d.values()][1].price=''; return {screen:'picker', at:grp('Co-Creation > Application'), draft:d, tried:true, modal:'review'}; }],
   ['13','Discard changes?', ()=>({screen:'picker', draft:pick('Hot Fix Application','Resole'), modal:'confirm'})],
   ['14','Cart · services grouped under items', ()=>({cart:[{item:'i1',id:svc('Studs Application').id,price:60,note:'Pick up Friday'},{item:'i1',id:svc('Hot Fix Application').id,price:svc('Hot Fix Application').price,note:''},{item:'i3',id:svc('Complete Bag Cleaning').id,price:svc('Complete Bag Cleaning').price??80,note:''}]})],
-  ['15','Select Item · all items ticked', ()=>({screen:'items', items:ITEMS.map(i=>i.id)})],
-  ['16','Select Item · 2 of 3 ticked', ()=>({screen:'items', items:['i1','i2']})],
+  ['15','Service Item · all items ticked', ()=>({screen:'items', items:ITEMS.map(i=>i.id)})],
+  ['16','Service Item · 2 of 3 ticked', ()=>({screen:'items', items:['i1','i2']})],
   ['17','Select Service · for 2 items', ()=>({screen:'picker', items:['i1','i2'], draft:pick('Resole')})],
   ['18','Cart · one service on 2 items', ()=>({cart:['i1','i2'].map(i=>({item:i,id:svc('Resole').id,price:svc('Resole').price??90,note:''}))})],
 ];
