@@ -1195,6 +1195,27 @@ mark{background:rgba(64,156,255,.28);color:var(--white);border-radius:3px;paddin
   #app[data-mode=qa] .tb-sub{font-size:12px;line-height:14px;font-weight:400}
   #app[data-mode=qa] .btn-primary{background:#fafafa;color:#171717;font-weight:500}
 }
+
+/* ======================================================================
+   PHONE · Discard changes? = centred alert (Figma 52323:13633, 15 Dec)
+   358 card, r16, 1px white 10%, p24 24 20 24 · title DM Sans SemiBold 18/24 · message DM Sans 14/20 #a3a3a3
+   two full-width 36px buttons 16 apart: Keep Selecting (light) above Discard (red)
+   ====================================================================== */
+@container app (max-width:600px){
+  #app[data-device] .scrim:has(.confirm){align-items:center}
+  #app[data-device] .dialog.confirm{width:auto;max-width:none;max-height:none;margin:0 16px;flex:1;padding:24px 24px 20px;border-radius:16px;background:var(--m-elev);outline:1px solid var(--m-line);outline-offset:-1px;box-shadow:none}
+  #app[data-device] .confirm .dialog__grab{display:none}
+  #app[data-device] .confirm .dialog__hd{padding:0 16px;text-align:center;box-shadow:none}
+  #app[data-device] .confirm .dialog__t{font-family:'DM Sans',var(--sf);font-size:18px;line-height:24px;font-weight:600;color:#fff}
+  #app[data-device] .confirm .dialog__bd{padding:14px 16px 0;font-family:'DM Sans',var(--sf);font-size:14px;line-height:20px;font-weight:400;text-align:center;color:#a3a3a3;background:none}
+  #app[data-device] .confirm .dialog__ft{display:flex;flex-direction:column;gap:16px;height:auto;margin-top:20px;padding:0;background:none;box-shadow:none;border-radius:0}
+  #app[data-device] .confirm .dialog__ft button{width:100%;height:36px;padding:8px 10px;border-radius:8px;font-family:var(--sf);font-size:14px;line-height:20px;font-weight:500}
+  #app[data-device] .confirm .dialog__ft .btn-primary{background:#e5e5e5;color:#171717}
+  #app[data-device] .confirm .dialog__ft .btn-text{background:var(--m-field);border:1px solid var(--m-line);color:var(--red)}
+  #app[data-mode=qa][data-device] .confirm .dialog__bd{color:#8e8e93}
+  #app[data-mode=qa][data-device] .dialog__ft .btn-primary,#app[data-mode=qa][data-device] .confirm .dialog__ft .btn-primary{background:#fafafa;color:#171717}   /* QA primary = light, as SM5-QA/Button · Primary */
+  #app[data-mode=qa][data-device] .confirm .dialog__ft .btn-text{background:#24252d;border-color:#3d3e43;color:#ff453a}
+}
 </style>
 </head>
 <body>
