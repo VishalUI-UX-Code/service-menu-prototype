@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Service Menu · v5 (POS type system) · XYPOS-2200</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;500&family=DM+Sans:wght@500;600&display=swap" rel="stylesheet">
 <style>
 /* ------------------------------------------------------------------
    1:1 with Figma section "Service Menu - Multi-level (XYPOS-2200)"
@@ -511,6 +513,7 @@ mark{background:rgba(64,156,255,.28);color:var(--white);border-radius:3px;paddin
   --check:#c7c7cc; --check-on:#409cff; --blue:#409cff; --blue-text:#409cff; --link:#409cff;
   --green:#30d158; --red:#ff453a; --tray-line:rgba(200,199,204,.15); --btn-light:#409cff;
   background:var(--bg);
+  color:var(--text);   /* QA text #fff (was inheriting the Design #fafafa from body) */
 }
 /* bars: toolbar, cart header, tab bar, tray = POS bar */
 #app[data-mode=qa] .toolbar,#app[data-mode=qa] .subhead,#app[data-mode=qa] .tabbar,#app[data-mode=qa] .tray{background:#393a3d}
@@ -863,11 +866,334 @@ mark{background:rgba(64,156,255,.28);color:var(--white);border-radius:3px;paddin
 }
 /* phone frame (prototype only): iOS status bar + home indicator like the add-ons phone frame */
 #app[data-device=phone]{padding-top:38px;padding-bottom:0}
-#app[data-device=phone]::before{content:"9:41";position:absolute;top:0;left:0;right:0;height:38px;padding:14px 0 0 33px;font:600 15px/18px var(--sf);color:#fff;background:var(--bar) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='67' height='11' fill='%23fff'%3E%3Crect x='0' y='7' width='3' height='4' rx='1'/%3E%3Crect x='5' y='5' width='3' height='6' rx='1'/%3E%3Crect x='10' y='3' width='3' height='8' rx='1'/%3E%3Crect x='15' y='1' width='3' height='10' rx='1'/%3E%3Cpath d='M30 3.2a7.6 7.6 0 0 1 10 0l-1.1 1.2a6 6 0 0 0-7.8 0zM32.2 5.6a4.3 4.3 0 0 1 5.6 0L35 9z'/%3E%3Crect x='44.5' y='.5' width='20' height='10' rx='2.5' fill='none' stroke='%23fff' opacity='.5'/%3E%3Crect x='46' y='2' width='17' height='7' rx='1.5'/%3E%3Crect x='65.5' y='3.5' width='1.5' height='4' rx='.7' opacity='.5'/%3E%3C/svg%3E") no-repeat right 26px top 17px;z-index:60;pointer-events:none}
+#app[data-device=phone]::before{content:"9:41";box-sizing:border-box;position:absolute;top:0;left:0;right:0;height:38px;padding:14px 0 0 33px;font:600 15px/18px var(--sf);color:#fff;background:var(--bar) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='67' height='11' fill='%23fff'%3E%3Crect x='0' y='7' width='3' height='4' rx='1'/%3E%3Crect x='5' y='5' width='3' height='6' rx='1'/%3E%3Crect x='10' y='3' width='3' height='8' rx='1'/%3E%3Crect x='15' y='1' width='3' height='10' rx='1'/%3E%3Cpath d='M30 3.2a7.6 7.6 0 0 1 10 0l-1.1 1.2a6 6 0 0 0-7.8 0zM32.2 5.6a4.3 4.3 0 0 1 5.6 0L35 9z'/%3E%3Crect x='44.5' y='.5' width='20' height='10' rx='2.5' fill='none' stroke='%23fff' opacity='.5'/%3E%3Crect x='46' y='2' width='17' height='7' rx='1.5'/%3E%3Crect x='65.5' y='3.5' width='1.5' height='4' rx='.7' opacity='.5'/%3E%3C/svg%3E") no-repeat right 26px top 17px;z-index:60;pointer-events:none}
 #app[data-device=phone]::after{content:"";position:absolute;bottom:8px;left:50%;width:139px;height:5px;margin-left:-69.5px;border-radius:100px;background:#fafafa;z-index:60;pointer-events:none}
 #app[data-device=phone] .tabbar{height:82px;padding-bottom:34px}
 #app[data-device=phone] .tray,#app[data-device=phone] .sfoot,#app[data-device=phone] .dialog__ft{padding-bottom:34px}
 #app[data-mode=qa][data-device=phone]::before{background-color:#393a3d}
+
+/* ======================================================================
+   PHONE · Figma "Service View Mobile View" (52274:22640, 14 Dec) – [M] Cart · Select Item · Select Service · PDP.
+   Flat iOS lists: #171717 groups on #0a0a0a, rows inset 16 with white@10% dividers, square blue checkboxes,
+   Next in the navbar, one grey Review button in the tray. Every other phone screen (levels, sections, search,
+   no results, review, discard, services in the cart) is built from the same rules.
+   Design = Figma colours; QA = the same layout with the live-POS colours.
+   ====================================================================== */
+@container app (max-width:600px){
+  #app>*{--m-bg:#0a0a0a;--m-bar:#171717;--m-elev:#262626;--m-group:#1c1c1e;--m-line:rgba(255,255,255,.1);--m-line15:rgba(255,255,255,.15);--m-blue:#3b82f6;--m-link:#3395ff;--m-label:#6d6d72;--m-sel:#222222;--m-field:rgba(255,255,255,.05);--m-fline:#393939;--m-tray-line:rgba(200,199,204,.15);--m-div:#545456}
+  #app[data-mode=qa]>*{--m-bg:#1d1d26;--m-bar:#24252d;--m-elev:#393a3d;--m-group:#24252d;--m-line:rgba(200,199,204,.15);--m-line15:rgba(200,199,204,.25);--m-blue:#409cff;--m-link:#409cff;--m-sel:#2c2d35;--m-div:rgba(200,199,204,.15)}
+  #app[data-device] .dk-only{display:none}
+  #app[data-device] .search.ph-only{display:flex}
+  #app[data-device] .cline__meta .m{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* navbar 44: Back = chevron + Medium 16 blue · title Medium 16 · subtitle Regular 11 · Next Medium 16 blue */
+  #app[data-device] .toolbar{height:44px;padding:0 16px;gap:8px}
+  #app[data-device] .toolbar--line{height:44px;border-bottom:.5px solid var(--m-line)}
+  #app[data-device] .tb-back{height:44px;gap:6px;padding:0}
+  #app[data-device] .tb-back svg{width:24px;height:24px;margin:0 -7px 0 -6px;color:var(--m-blue)}
+  #app[data-device] .tb-back span{max-width:110px;font-size:16px;line-height:21px;font-weight:500;letter-spacing:0;color:var(--m-blue)}
+  #app[data-device] .tb-center{gap:0}
+  #app[data-device] .tb-title{font-size:16px;line-height:21px;font-weight:500;letter-spacing:0;color:#fafafa}
+  #app[data-device] .tb-sub{font-size:11px;line-height:14px;font-weight:400;color:#a3a3a3}
+  #app[data-device] .toolbar .tb-done{display:flex;align-items:center;height:44px;padding:0;font-size:16px;line-height:21px;font-weight:500;letter-spacing:0;color:var(--m-blue)}
+  #app[data-device] .tb-more{width:24px;height:24px;margin:0;padding:0;color:#a3a3a3}
+  #app[data-device] .tb-more svg{width:24px;height:24px}
+
+  /* search row 47: field p14 24 14 16, scan cell 80 */
+  #app[data-device] .search{height:47px}
+  #app[data-device] .search__box{padding:0 24px 0 16px;gap:8px;border-bottom:.5px solid var(--m-line)}
+  #app[data-device] .search__box input{font-size:14px;line-height:18px;font-weight:400}
+  #app[data-device] .search__box input::placeholder{font-weight:400;color:#a3a3a3}
+  #app[data-device] .search__clear{font-size:14px;font-weight:500;color:var(--m-blue);padding:0}
+  #app[data-device] .search__scan{width:80px;border-left:.5px solid var(--m-line);border-bottom:.5px solid var(--m-line)}
+
+  /* ---------- [M] Cart ---------- */
+  #app[data-device] .subhead{height:62px;padding:10px 16px 12px;border-bottom:1px solid var(--m-line)}
+  #app[data-device] .subhead__ph b{font-size:14px;line-height:18px;font-weight:500}
+  #app[data-device] .subhead__ph span{font-size:12px;line-height:16px;font-weight:400;color:#a3a3a3}
+  #app[data-device] .pay{height:40px;padding:0 20px;font-size:18px;line-height:23px;font-weight:500}
+  #app[data-device] .cart-body{padding-top:12px}
+  #app[data-device] .carry,#app[data-device] .carry--lines{background:var(--m-bar);border-radius:0}
+  #app[data-device] .carry__hd{padding:12px 16px;border-bottom:1px solid var(--m-line)}
+  #app[data-device] .carry__t{gap:4px;min-height:0}
+  #app[data-device] .carry__t b{font-size:16px;line-height:21px;font-weight:500}
+  #app[data-device] .carry__t span,#app[data-device] .carry__n{font-size:14px;line-height:18px;font-weight:400;letter-spacing:0;color:#a3a3a3}
+  #app[data-device] .cline{padding:16px}
+  #app[data-device] .cline+.cline{border-top:1px solid var(--m-line)}
+  #app[data-device] .cline:has(.cline__svcs){padding-bottom:4px}
+  #app[data-device] .cline__item{gap:12px}
+  #app[data-device] .cline__img{width:61px;height:92px;border-radius:8px}
+  #app[data-device] .cline__item .cline__txt{gap:2px}
+  #app[data-device] .cline__name{font-size:14px;line-height:18px;font-weight:500;letter-spacing:.8px;margin-bottom:2px}
+  #app[data-device] .cline__meta{gap:2px;font-size:12px;line-height:16px;font-weight:300;letter-spacing:.3px;color:#a3a3a3}
+  #app[data-device] .cline__meta+.cline__meta{margin-top:0}
+  #app[data-device] .cline__price,#app[data-device] .cline__sprice{font-size:14px;line-height:18px;font-weight:500;color:#fafafa}
+  #app[data-device] .cline__svcs{margin:12px 0 0 73px}
+  #app[data-device] .cline__svc{border-top:1px solid var(--m-line)}
+  #app[data-device] .cline__svc::before,#app[data-device] .cline__svc:not(:last-child)::after{border-color:var(--m-line15)}
+  #app[data-device] .cline__sname{font-size:14px;line-height:18px;font-weight:500;letter-spacing:.8px;text-transform:uppercase;color:#fafafa}
+  #app[data-device] .cline__svc .cline__meta{font-size:12px;line-height:16px;font-weight:300;letter-spacing:.3px}
+  #app[data-device] .cline__tile .tile{width:38px;height:38px;border-radius:8px;background:rgba(255,255,255,.08);border:0}
+  /* sections: label Light 14 +0.8 · #1c1c1e fields 46 · links Regular 16 #3395ff · totals Regular 16 */
+  #app[data-device] .cart-right{padding:16px 0;gap:0}
+  #app[data-device] .csec{padding:0;gap:6px}
+  #app[data-device] .csec+.csec{margin-top:16px}
+  #app[data-device] .csec__label{padding:0 16px;font-size:14px;line-height:18px;font-weight:300;letter-spacing:.8px;color:#a3a3a3}
+  #app[data-device] .cgroup{background:var(--m-group);border-radius:0}
+  #app[data-device] .cgroup--inset{padding-left:16px}
+  #app[data-device] .clink,#app[data-device] .cgroup .clink{height:46px;padding:12px 16px;font-size:16px;line-height:22px;font-weight:400;color:var(--m-link)}
+  #app[data-device] .crow{height:46px;padding:12px 16px 12px 0;font-size:16px;line-height:22px;font-weight:400;color:#fff;border-bottom:.33px solid var(--m-div)}
+  #app[data-device] .crow:last-child{border-bottom:0}
+  #app[data-device] .crow--link{color:var(--m-link)}
+  #app[data-device] .crow .val{font-size:16px;font-weight:400}
+  #app[data-device] .crow--muted{font-size:16px;line-height:22px;color:rgba(235,235,245,.6)}
+  #app[data-device] .crow svg{width:31px;height:24px;color:rgba(235,235,245,.6)}
+  #app[data-device] .cselect{height:44px;padding:11px 16px 11px 0;font-size:16px;line-height:22px;font-weight:400;color:#fff}
+
+  /* ---------- [M] Add Service › Select Item ---------- */
+  #app[data-device] .sfoot,#app[data-device] .spage__label{display:none}
+  #app[data-device] .spage{background:var(--m-bg);padding:12px 0 34px}
+  #app[data-device] .slist{display:flex;flex-direction:column;gap:12px;padding:16px 12px;background:var(--m-bar);border-radius:0}
+  #app[data-device] .srow{align-items:center;gap:10px;padding:0;border:0}
+  #app[data-device] .srow:not(.srow--all):not(:last-child){padding-bottom:12px;border-bottom:1px solid var(--m-line)}
+  #app[data-device] .srow--all{margin-bottom:8px}
+  #app[data-device] .srow__media{gap:10px;padding:0}
+  #app[data-device] .sbox{width:20px;height:20px;border-radius:2.5px;border:1px solid var(--m-line15);background:none}
+  #app[data-device] .srow--on .sbox{background:var(--m-blue);border-color:var(--m-blue)}
+  #app[data-device] .sbox svg{width:13px;height:13px}
+  #app[data-device] .srow__img{width:60px;height:69px;border-radius:8px;background:#fff}
+  #app[data-device] .srow__inner{padding:0;gap:4px;justify-content:flex-start}
+  #app[data-device] .srow__top{gap:20px;align-items:center}
+  #app[data-device] .srow__t{display:block;-webkit-line-clamp:unset;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;line-height:18px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:#fafafa}
+  #app[data-device] .srow--all .srow__t{font-size:16px;line-height:19px;font-weight:400;letter-spacing:0;text-transform:none;color:#fff}
+  #app[data-device] .srow__p{font-size:14px;line-height:18px;font-weight:500;color:#fafafa}
+  #app[data-device] .srow__sub--ph{display:flex;flex-direction:column;gap:2px;font-size:12px;line-height:16px;font-weight:400;letter-spacing:0;color:#a3a3a3}
+
+  /* ---------- [M] Select Service / PDP (+ levels, sections, search) ---------- */
+  #app[data-device] .pane__scroll{background:var(--m-bg);padding:14px 0 34px}
+  #app[data-device] .phd--root{display:none}
+  #app[data-device] .phd{gap:2px;padding:0 16px;margin:0 0 12px}
+  #app[data-device] .phd__title{font-size:16px;line-height:21px;font-weight:500;letter-spacing:0;color:#fafafa}
+  #app[data-device] .phd__path,#app[data-device] .crumb,#app[data-device] .crumb-sep{font-size:12px;line-height:16px;font-weight:400;color:#a3a3a3}
+  #app[data-device] .crumb{color:var(--m-link)}
+  #app[data-device] .crumb-sep{color:var(--m-label)}
+  #app[data-device] .list,#app[data-device] .list--sel{display:block;padding:0}
+  #app[data-device] .slabel{margin-top:12px;padding:0 16px 6px;font-size:12px;line-height:16px;font-weight:400;letter-spacing:.5px;text-transform:uppercase;color:var(--m-label)}
+  #app[data-device] .list>.slabel:first-child{margin-top:0}
+  /* rows: #171717, inset 16, divider white@10% inset both sides (none on the last row of a group) */
+  #app[data-device] .list>[data-svc],#app[data-device] .list>button.row,#app[data-device] .cats>.row{margin:0;border:0;border-radius:0;box-shadow:none;
+    background:var(--m-bar) linear-gradient(var(--m-line),var(--m-line)) no-repeat center bottom/calc(100% - 32px) 1px}
+  #app[data-device] .list>[data-svc]:has(+.slabel),#app[data-device] .list>[data-svc]:last-child,#app[data-device] .list>button.row:has(+.slabel),#app[data-device] .list>button.row:last-child,#app[data-device] .cats>.row:last-child{background-image:none}
+  #app[data-device] .list>[data-svc]{display:flex;flex-direction:column;gap:12px;padding:14px 16px}
+  #app[data-device] .list>[data-svc]>.row{min-height:0;padding:0;border:0;gap:12px;align-items:center;background:none}
+  #app[data-device] .list>.sel{background-color:var(--m-sel);background-image:none;padding:14px 16px 20px}
+  #app[data-device] .list>.sel+.sel{box-shadow:inset 0 1px 0 var(--m-line)}
+  #app[data-device] .check{width:24px;height:24px;border-radius:3px;border:1px solid var(--m-line15);background:none}
+  #app[data-device] .sel .check{background:var(--m-blue);border-color:var(--m-blue)}
+  #app[data-device] .check svg{width:16px;height:16px}
+  #app[data-device] .row__txt{gap:4px}
+  #app[data-device] .row__name{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px;line-height:20px;font-weight:500;letter-spacing:0;text-transform:uppercase;color:#fafafa}
+  #app[data-device] .row__sub{font-size:12px;line-height:15px;font-weight:300;letter-spacing:.3px;color:#a3a3a3}
+  #app[data-device] .row__sub--todo,#app[data-device] .row__price--none{color:#8e8e93}
+  #app[data-device] .row__price{align-self:flex-start;margin-left:4px;font-size:16px;line-height:20px;font-weight:400;color:#fafafa}
+  #app[data-device] .row__price--none{font-size:14px}
+  #app[data-device] .list>[data-svc] .edit{flex-direction:column;gap:12px;padding:0}
+  #app[data-device] .fld{gap:4px}
+  #app[data-device] .fld__l{font-size:13px;line-height:18px;font-weight:300;color:#a3a3a3}
+  #app[data-device] .list .fld__in,#app[data-device] .item .fld__in{height:38px;padding:0 12px;border-radius:10px;background:var(--m-field);border:1px solid var(--m-fline);font-size:14px;line-height:22px;font-weight:400;color:#fff}
+  #app[data-device] .fld__in::placeholder{font-weight:300;color:#8e8e93}
+  #app[data-device] .list .fld__in:focus,#app[data-device] .item .fld__in:focus{border-color:var(--m-blue)}
+  #app[data-device] .list .fld--err .fld__in,#app[data-device] .item .fld--err .fld__in{border-color:var(--red)}
+  #app[data-device] .list .ferr,#app[data-device] .list .fhint{padding:0;margin-top:-4px;font-size:12px;line-height:16px}
+  /* category + sub-category rows 64: tile 32 r8 white@8% · Medium 16 · count Regular 12 · chevron */
+  #app[data-device] .list>button.row,#app[data-device] .cats>.row{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 16px}
+  #app[data-device] .list>button.row .row__name,#app[data-device] .cats .row__name{font-weight:500;text-transform:none}
+  #app[data-device] .list>button.row .row__sub,#app[data-device] .cats .row__sub{font-weight:400;letter-spacing:.3px}
+  #app[data-device] .row .tile{width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,.08)}
+  #app[data-device] .row__chev{color:#fafafa}
+  #app[data-device] .row__chev svg{width:6px;height:11px}
+  #app[data-device] .row .pill{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--m-blue);color:#fff;font-size:12px;line-height:20px;font-weight:500}
+  #app[data-device] .empty{padding:64px 24px;font-size:14px;line-height:20px;font-weight:400;color:#a3a3a3}
+  #app[data-device] .empty b{margin-bottom:6px;font-size:16px;line-height:21px;font-weight:500;color:#fafafa}
+
+  /* tray: #262626, top .5 · "1 Service selected" + total Regular 14 · grey Review 36 full width */
+  #app[data-device] .tray{display:flex;flex-direction:column;align-items:stretch;gap:16px;height:auto;padding:14px 16px 16px;background:var(--m-elev);border-top:.5px solid var(--m-tray-line)}
+  #app[data-device] .tray[hidden]{display:none}
+  #app[data-device] .tray__sum{flex-direction:row;justify-content:space-between;align-items:baseline;gap:12px}
+  #app[data-device] .tray__n,#app[data-device] .tray__t{font-size:14px;line-height:18px;font-weight:400;color:#fafafa}
+  #app[data-device] .tray .tray__add{display:none}
+  #app[data-device] .tray .btn-ghost,#app[data-device] .dialog__ft .btn-ghost,#app[data-device] .confirm .dialog__ft .btn-text{height:36px;width:100%;padding:8px 10px;border-radius:8px;background:var(--m-field);border:1px solid var(--m-line);font-size:14px;line-height:20px;font-weight:500;color:#fafafa}
+  #app[data-device] .dialog__ft .btn-primary{height:36px;padding:8px 10px;border-radius:8px;font-size:14px;line-height:20px;font-weight:500}
+  #app[data-device] .confirm .dialog__ft .btn-text--red{color:var(--red)}
+
+  /* review sheet + discard sheet: #262626 sheet, rows as on the menu (#171717 on #0a0a0a), same fields */
+  #app[data-device] .dialog{background:var(--m-elev);outline:0;border-radius:16px 16px 0 0}
+  #app[data-device] .dialog__hd{gap:4px;padding:10px 16px 14px;box-shadow:inset 0 -.5px 0 var(--m-line)}
+  #app[data-device] .dialog__t{font-size:16px;line-height:21px;font-weight:500;color:#fafafa}
+  #app[data-device] .dialog__help{padding-right:28px;font-size:12px;line-height:16px;font-weight:400;color:#a3a3a3}
+  #app[data-device] .dialog__x{top:10px;right:6px;color:#a3a3a3}
+  #app[data-device] .review .dialog__bd{gap:12px;padding:12px 0 16px;background:var(--m-bg)}
+  #app[data-device] .item{gap:12px;padding:14px 16px 20px;background:var(--m-bar);border:0;border-radius:0}
+  #app[data-device] .item__hd,#app[data-device] .item--err .item__hd{gap:12px;padding:0;align-items:flex-start}
+  #app[data-device] .item__txt{gap:4px}
+  #app[data-device] .item__name{font-size:16px;line-height:20px;font-weight:500;text-transform:uppercase;color:#fafafa}
+  #app[data-device] .item__sub{font-size:12px;line-height:15px;font-weight:300;letter-spacing:.3px;color:#a3a3a3}
+  #app[data-device] .item__rm{width:32px;height:32px;margin:-6px -8px 0 0;color:#a3a3a3}
+  #app[data-device] .item .edit,#app[data-device] .item:not(.item--err) .edit{flex-direction:column;gap:12px;padding:0}
+  #app[data-device] .item .ferr{padding:0;margin:-4px 0 0;font-size:12px;line-height:16px}
+  #app[data-device] .dialog__ft{display:grid;grid-template-columns:1fr 2fr;gap:16px 12px;height:auto;padding:14px 16px 16px;background:var(--m-elev);box-shadow:inset 0 .5px 0 var(--m-tray-line);border-radius:0}
+  #app[data-device] .dialog__ft>div:first-child{grid-column:1/-1;display:flex;flex-direction:row;justify-content:space-between;align-items:baseline;gap:12px}
+  #app[data-device] .dialog__n,#app[data-device] .dialog__tot{font-size:14px;line-height:18px;font-weight:400;color:#fafafa}
+  #app[data-device] .confirm .dialog__hd{text-align:center;padding:10px 16px 4px;box-shadow:none}
+  #app[data-device] .confirm .dialog__bd{padding:4px 24px 20px;text-align:center;font-size:14px;line-height:20px;font-weight:400;color:#a3a3a3}
+  #app[data-device] .confirm .dialog__ft{grid-template-columns:1fr 1fr;background:transparent;box-shadow:none}
+}
+/* real phone frame: 34px home-indicator area under the tray and sheet footers */
+#app[data-device=phone] .tray,#app[data-device=phone] .dialog__ft{padding-bottom:34px}
+
+/* ======================================================================
+   PHONE · Figma "Design Reference" (52313:28425, 15 Dec) – the redone mobile frames, 1:1
+   ====================================================================== */
+.tab .tab-ph{display:none}
+.tb-sub[hidden]{display:none}
+@container app (max-width:600px){
+  #app>*{--m-sel:rgba(255,255,255,.08)}
+  /* nav + search */
+  #app[data-device] .tb-sub{font-size:12px;line-height:14px;font-weight:400}
+  #app[data-device] .tb-back span{max-width:79px}
+  #app[data-device] .search{height:48px}
+  #app[data-device] .toolbar--line{height:45px}
+  #app[data-device] .cline+.cline{padding-top:17px}
+  /* cart header: subheader 64, Carry Out header 69 */
+  #app[data-device] .subhead{height:64px;padding:10px 16px 13px}
+  #app[data-device] .carry__hd{padding:12px 16px 13px}
+  /* tab bar: 48 + home area, 4 equal tabs, outline icons, DM Sans 12 labels */
+  #app[data-device] .tabbar{height:48px;min-height:0;padding:3px 0 0;align-items:flex-start;background:var(--m-elev);border-top:1px solid var(--m-line)}
+  #app[data-device] .tabbar__in{width:100%;gap:0;justify-content:space-between;align-items:flex-start}
+  #app[data-device] .tab{flex:1 1 0;width:auto;gap:4px;padding:0;font-family:'DM Sans',var(--sf);font-size:12px;line-height:16px;font-weight:500;color:#a3a3a3}
+  #app[data-device] .tab--on{font-weight:600;color:var(--m-blue)}
+  #app[data-device] .tab svg{display:none}
+  #app[data-device] .tab svg.tab-ph{display:block;width:24px;height:24px;margin:0;color:inherit}
+  /* services under an item: 1px rail at x40, 36px bordered tile, DM Mono meta + price */
+  #app[data-device] .cline__svcs{margin:12px 0 0 70px}
+  #app[data-device] .cline__svc{gap:8px;min-height:57px;padding:10px 0;border-top:1px solid var(--m-line)}
+  #app[data-device] .cline__svc::before{left:-46px;width:38px;top:-1px;height:calc(50% + 1px);border-left:1px solid var(--m-line);border-bottom:1px solid var(--m-line);border-radius:0}
+  #app[data-device] .cline__svc:first-child::before{top:-12px;height:calc(50% + 12px)}
+  #app[data-device] .cline__svc:not(:last-child)::after{left:-46px;border-left:1px solid var(--m-line)}
+  #app[data-device] .cline__tile .tile{width:36px;height:36px;border-radius:8px;background:rgba(255,255,255,.08);border:1px solid var(--m-line)}
+  #app[data-device] .cline__tile .tile svg{width:20px;height:20px}
+  #app[data-device] .cline__svc .cline__txt{gap:2px}
+  #app[data-device] .cline__sname{font-family:'DM Sans',var(--sf);font-size:14px;line-height:18px;font-weight:500;letter-spacing:0}
+  #app[data-device] .cline__svc .cline__meta{font-family:'DM Mono',ui-monospace,monospace;font-size:12px;line-height:16px;font-weight:300;letter-spacing:0}
+  #app[data-device] .cline__sprice{align-self:flex-start;font-family:'DM Mono',ui-monospace,monospace;font-size:14px;line-height:18px;font-weight:500}
+  /* Select Item */
+  #app[data-device] .srow{gap:10px}
+  #app[data-device] .srow__media,#app[data-device] .srow--all{gap:12px}
+  #app[data-device] .srow:not(.srow--all):not(:last-child){padding-bottom:13px}
+  #app[data-device] .srow--all{margin-bottom:4px}
+  #app[data-device] .srow__sub--ph{font-weight:300}
+  /* Select Service home + category levels: top-aligned rows, 1.5 checkbox, divider from 16px to the right edge */
+  #app[data-device] .list>.slabel{margin-top:16px}
+  #app[data-device] .list>.slabel:first-child{margin-top:0}
+  #app[data-device] .phd--level{display:none}
+  #app[data-device] .list--home>[data-svc],#app[data-device] .list--level>[data-svc]{padding:14px 16px 15px;background-position:right bottom;background-size:calc(100% - 16px) 1px}
+  #app[data-device] .list--level>[data-svc]{padding-bottom:13px}
+  #app[data-device] .list--level>[data-svc]:last-child{padding-bottom:14px}
+  #app[data-device] .list--home>[data-svc]>.row,#app[data-device] .list--level>[data-svc]>.row{align-items:flex-start}
+  #app[data-device] .list--home .check,#app[data-device] .list--level .check{border-width:1.5px}
+  #app[data-device] .list--level .row__name{text-transform:none;white-space:normal}
+  #app[data-device] .list>button.row,#app[data-device] .cats>.row{padding:12px 16px 13px;background-position:right bottom;background-size:calc(100% - 16px) 1px}
+  #app[data-device] .list>button.row:last-child,#app[data-device] .cats>.row:last-child{min-height:63px;padding-bottom:12px}
+  /* selected row: white 8%, fields white 10% border, placeholder 50% */
+  #app[data-device] .list>.sel{padding:14px 16px 20px}
+  #app[data-device] .sel .check{border-width:1px}
+  #app[data-device] .list .fld__in{border-color:var(--m-line)}
+  #app[data-device] .list .fld__in::placeholder{color:rgba(163,163,163,.5)}
+  /* no results: centred in the list area */
+  #app[data-device] .pane__scroll{position:relative}
+  #app[data-device] .empty{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);padding:0 24px}
+  /* review sheet: rounded #171717 cards on the #262626 sheet, no close button */
+  #app[data-device] .dialog__grab{position:absolute;top:8px;left:50%;width:60px;height:5px;margin:0 0 0 -30px;border-radius:3px}
+  #app[data-device] .dialog__hd{padding:32px 16px 14px}
+  #app[data-device] .dialog__help{padding-right:0}
+  #app[data-device] .review .dialog__x{display:none}
+  #app[data-device] .review .dialog__bd{gap:12px;padding:12px 16px 16px;background:var(--m-elev)}
+  #app[data-device] .item{border-radius:10px;padding:14px 16px 20px}
+  #app[data-device] .item__rm{width:32px;height:32px;margin:3px 0 0}
+  #app[data-device] .list--search .row__price{align-self:center}
+  #app[data-device] .item .fld__in{border-color:#393939}
+  #app[data-device] .item .fld__in::placeholder{color:#8e8e93}
+  #app[data-device] .item .ferr{margin:0;font-weight:300}
+  #app[data-device] .confirm .dialog__hd{padding-top:24px}   /* clear the 60px grab handle */
+}
+#app[data-device=phone] .tabbar{height:82px;padding-bottom:34px}
+
+/* ======================================================================
+   PHONE · QA version: the same phone flow, recoloured with the live Stylist POS colours
+   (same tokens as the desktop QA version: page #1d1d26 · bars #393a3d · cards #24252d · lines rgba(200,199,204,.15)
+   blue #409cff · green #30d158 · red #ff453a · text #fff / white 70% / #8e8e93 · labels #6d6d72 · tabs #929292 · checkbox #c7c7cc)
+   Layout, sizes and type are untouched – colours only.
+   ====================================================================== */
+@container app (max-width:600px){
+  #app[data-mode=qa][data-device] .tb-title{color:#fff}
+  #app[data-mode=qa][data-device] .tb-sub{color:rgba(255,255,255,.7)}
+  #app[data-mode=qa][data-device] .tb-more{color:#8e8e93}
+  #app[data-mode=qa][data-device] .search__box input::placeholder{color:#8e8e93}
+  #app[data-mode=qa][data-device] .subhead__ph span{color:#8e8e93}
+  #app[data-mode=qa][data-device] .carry__t span,#app[data-mode=qa][data-device] .carry__n{color:#8e8e93}
+  #app[data-mode=qa][data-device] .cline__meta{color:#8e8e93}
+  #app[data-mode=qa][data-device] .cline__price,#app[data-mode=qa][data-device] .cline__sprice{color:#fff}
+  #app[data-mode=qa][data-device] .cline__sname{color:#fff}
+  #app[data-mode=qa][data-device] .csec__label{color:#6d6d72}
+  #app[data-mode=qa][data-device] .crow--muted{color:#8e8e93}
+  #app[data-mode=qa][data-device] .crow svg{color:#8e8e93}
+  #app[data-mode=qa][data-device] .srow__t{color:#fff}
+  #app[data-mode=qa][data-device] .srow__p{color:#fff}
+  #app[data-mode=qa][data-device] .srow__sub--ph{color:#8e8e93}
+  #app[data-mode=qa][data-device] .phd__title{color:#fff}
+  #app[data-mode=qa][data-device] .phd__path,#app[data-mode=qa][data-device] .crumb,#app[data-mode=qa][data-device] .crumb-sep{color:#8e8e93}
+  #app[data-mode=qa][data-device] .row__name{color:#fff}
+  #app[data-mode=qa][data-device] .row__sub{color:rgba(255,255,255,.7)}
+  #app[data-mode=qa][data-device] .row__price{color:#fff}
+  #app[data-mode=qa][data-device] .fld__l{color:rgba(255,255,255,.7)}
+  #app[data-mode=qa][data-device] .row__chev{color:#fff}
+  #app[data-mode=qa][data-device] .empty{color:#8e8e93}
+  #app[data-mode=qa][data-device] .empty b{color:#fff}
+  #app[data-mode=qa][data-device] .tray__n,#app[data-mode=qa][data-device] .tray__t{color:#fff}
+  #app[data-mode=qa][data-device] .tray .btn-ghost,#app[data-mode=qa][data-device] .dialog__ft .btn-ghost,#app[data-mode=qa][data-device] .confirm .dialog__ft .btn-text{color:#fff}
+  #app[data-mode=qa][data-device] .dialog__t{color:#fff}
+  #app[data-mode=qa][data-device] .dialog__help{color:#8e8e93}
+  #app[data-mode=qa][data-device] .dialog__x{color:#8e8e93}
+  #app[data-mode=qa][data-device] .item__name{color:#fff}
+  #app[data-mode=qa][data-device] .item__sub{color:rgba(255,255,255,.7)}
+  #app[data-mode=qa][data-device] .item__rm{color:#8e8e93}
+  #app[data-mode=qa][data-device] .dialog__n,#app[data-mode=qa][data-device] .dialog__tot{color:#fff}
+  #app[data-mode=qa][data-device] .confirm .dialog__bd{color:#8e8e93}
+  #app[data-mode=qa][data-device] .tab{color:#929292}
+  #app[data-mode=qa][data-device] .list .fld__in::placeholder{color:#8e8e93}
+  #app[data-mode=qa][data-device] .tile--svc{color:#fff}
+  #app[data-mode=qa][data-device] .check,#app[data-mode=qa][data-device] .sbox{border-color:#c7c7cc}
+  #app[data-mode=qa][data-device] .sel .check,#app[data-mode=qa][data-device] .srow--on .sbox{background:#393a3d;border-color:#393a3d}
+  #app[data-mode=qa][data-device] .tray .btn-ghost,#app[data-mode=qa][data-device] .dialog__ft .btn-ghost,#app[data-mode=qa][data-device] .confirm .dialog__ft .btn-text{background:#24252d;border-color:#3d3e43}
+  #app[data-mode=qa][data-device] .dialog__ft .btn-primary{background:#409cff;color:#fff}
+  #app[data-mode=qa][data-device] .tray__t{color:rgba(255,255,255,.7)}
+  #app[data-mode=qa][data-device] .fld__in{color:#fff}
+  #app[data-mode=qa][data-device] .tab--on{color:#409cff}
+  #app[data-mode=qa][data-device] .list--search .row__name{font-weight:500}   /* desktop-QA weight rule must not change the phone type */
+  #app[data-mode=qa][data-device] .confirm .dialog__ft .btn-text--red{color:#ff453a}
+}
+
+/* ======================================================================
+   DESKTOP · QA · Figma components round 3 (SM5-QA · Components, 15 Dec)
+   Toolbar: Back / customer name / action Regular 17 · subtitle Regular 12/14, 3px under the title
+   Button · Primary: #fafafa fill, #171717 Medium 17 label
+   ====================================================================== */
+@container app (min-width:601px){
+  #app[data-mode=qa] .tb-back span,#app[data-mode=qa] .tb-done,#app[data-mode=qa] .tb-title--dm{font-weight:400}
+  #app[data-mode=qa] .tb-center{gap:3px}
+  #app[data-mode=qa] .tb-sub{font-size:12px;line-height:14px;font-weight:400}
+  #app[data-mode=qa] .btn-primary{background:#fafafa;color:#171717;font-weight:500}
+}
 </style>
 </head>
 <body>
@@ -922,6 +1248,13 @@ const CAT = {
 };
 CAT['Co-Creation']=CAT.fav;
 for (const k in I) I[k]=I[k].replace('<svg ',`<svg data-i="${k}" `);
+// phone tab bar (Figma "Design Reference" frames): Lucide ShoppingBag · Phosphor ArrowCounterClockwise · Tabler tags · Remix more-2-fill
+const TI = {
+  bag:'<svg class="tab-ph" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 6v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6l3-4h12l3 4ZM3 6h18M16 10a4 4 0 0 1-8 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  ret:'<svg class="tab-ph" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.75 9.75h-4.5v-4.5m0 4.5 3.916-3.584a8.25 8.25 0 1 1 .17 11.834" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  tag:'<svg class="tab-ph" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m18.25 19.29 3.31-3.38a2.43 2.43 0 0 0 0-3.42L13.25 4M4.75 8.07h-.01m2.18-3.58H3.61a2.38 2.38 0 0 0-2.36 2.41v3.38c0 .64.25 1.26.69 1.71l7.14 7.3a2.33 2.33 0 0 0 3.34 0l3.3-3.38a2.43 2.43 0 0 0 0-3.42L8.59 5.19a2.33 2.33 0 0 0-1.67-.7Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  more:'<svg class="tab-ph" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm0 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm0-7a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z" fill="currentColor"/></svg>',
+};
 const catIcon = name => `<span class="tile">${sv('0 0 20 20', fp(CAT[name]||CAT.fav)).replace('<svg ',`<svg data-i="cat:${name==='Co-Creation'?'fav':name}" `)}</span>`;
 
 /* ================= data ================= */
@@ -992,10 +1325,10 @@ const ord = d => d+(['th','st','nd','rd'][(d%100>10&&d%100<14)||d%10>3?0:d%10]);
 const dateLine = d => `${d.toLocaleDateString('en-US',{month:'long'})} ${ord(d.getDate())} ${d.getFullYear()}`;
 
 /* ================= CART ================= */
-function toolbar({title, dm, sub, right, back='Back', backAct='noop', line}){
+function toolbar({title, ptitle, dm, sub, right, back='Back', backAct='noop', line}){
   return `<header class="toolbar ${line?'toolbar--line':''}">
     <button class="tb-back" data-act="${backAct}">${I.back}<span>${esc(back)}</span></button>
-    <div class="tb-center"><div class="tb-title ${dm?'tb-title--dm':''}">${esc(title)}</div>${sub?`<div class="tb-sub">${esc(sub)}</div>`:''}</div>
+    <div class="tb-center"><div class="tb-title ${dm?'tb-title--dm':''}">${ptitle?`<span class="dk-only">${esc(title)}</span><span class="ph-only">${esc(ptitle)}</span>`:esc(title)}</div>${sub?`<div class="tb-sub">${esc(sub)}</div>`:''}</div>
     <div class="tb-right" id="tbr">${right||''}</div>
   </header>`;
 }
@@ -1022,7 +1355,7 @@ function cartLine(it){
       <span class="cline__price tnum">${money(it.price)}</span></div>
     ${svcs.length?`<div class="cline__svcs">${svcs.map(c=>{ const n=byId[c.id]; return `<button class="cline__svc" data-act="svc-menu" data-item="${it.id}" data-id="${c.id}" aria-haspopup="menu" aria-label="${esc(n.name)}, service, actions">
       <span class="cline__tile">${svcTile()}</span>
-      <div class="cline__txt"><span class="cline__sname">${esc(n.name)}</span><span class="cline__meta">Service · Qty: 1${c.note?` · “${esc(c.note)}”`:''}</span></div>
+      <div class="cline__txt"><span class="cline__sname">${esc(n.name)}</span><span class="cline__meta">Service · <span class="dk-only">Qty: 1</span><span class="ph-only">Qty:1</span>${c.note?` · “${esc(c.note)}”`:''}</span></div>
       <span class="cline__sprice tnum">${money(c.price)}</span></button>`; }).join('')}</div>`:''}
   </div>`;
 }
@@ -1030,7 +1363,7 @@ function renderCart(){
   const sub = ITEMS.reduce((a,i)=>a+i.price,0) + S.cart.reduce((a,c)=>a+(+c.price||0),0);
   const tax = sub - sub/1.22;
   app.innerHTML = `
-  ${toolbar({title:'Test User', dm:true, right:`<span class="tb-more" aria-label="More">${I.more}</span>`})}
+  ${toolbar({title:'Test User', ptitle:'Tap to Select Customer', dm:true, right:`<span class="tb-more" aria-label="More">${I.more}</span>`})}
   <div class="subhead"><div class="subhead__ph ph-only"><b>XY Retail Test</b><span>${today.getDate()}-${today.toLocaleDateString('en-GB',{month:'short'})}-${today.getFullYear()}</span></div><div class="subhead__date"><span>${today.toLocaleDateString('en-US',{weekday:'long'})}</span><span>${dateLine(today)}</span></div><div class="pay">${money(sub)}</div></div>
   <div class="search"><label class="search__box">${I.search}<input placeholder="Enter or Scan barcode" aria-label="Enter or scan barcode"></label><span class="search__scan">${I.barcode}</span></div>
   <main class="cart-body">
@@ -1040,7 +1373,7 @@ function renderCart(){
     </div></div>
     <div class="cart-right">
       <section class="csec"><div class="csec__label">Service</div><div class="cgroup"><button class="clink" data-act="open-items">Add Service</button></div></section>
-      <section class="csec"><div class="csec__label">Notes</div><div class="cgroup"><button class="clink">Add Note</button></div></section>
+      <section class="csec"><div class="csec__label"><span class="dk-only">Notes</span><span class="ph-only">Note</span></div><div class="cgroup"><button class="clink">Add Note</button></div></section>
       <section class="csec"><div class="csec__label">Discounts and Promos</div><div class="cgroup cgroup--inset">
         <div class="crow crow--link crow--h46">Coupon Discount</div>
         <div class="crow crow--link">Add Discount<span>${I.scanner}</span></div></div></section>
@@ -1052,7 +1385,7 @@ function renderCart(){
       </div></section>
     </div>
   </main>
-  <nav class="tabbar"><div class="tabbar__in"><span class="tab tab--desk">${I.user}admin120</span><span class="tab tab--on">${I.bag}Sales</span><span class="tab">${I.ret}Returns</span><span class="tab tab--phone">${I.barcode}Scan</span><span class="tab">${I.tag}Products</span><span class="tab">${I.vert}More</span></div></nav>
+  <nav class="tabbar"><div class="tabbar__in"><span class="tab tab--desk">${I.user}admin120</span><span class="tab tab--on">${I.bag}${TI.bag}Sales</span><span class="tab">${I.ret}${TI.ret}Returns</span><span class="tab tab--phone">${I.barcode}Scan</span><span class="tab">${I.tag}${TI.tag}Products</span><span class="tab">${I.vert}${TI.more}More</span></div></nav>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>`;
 }
 
@@ -1087,9 +1420,11 @@ function renderItems(){   // 1:1 with the POS "Service Item" screen (stylistdev 
   const row = (it)=>{ const on=S.items.includes(it.id); return `<button class="srow ${on?'srow--on':''}" data-act="pick-item" data-id="${it.id}" role="checkbox" aria-checked="${on}">
       <span class="srow__media"><i class="sbox">${I.check}</i><span class="srow__img"><img src="${PHOTO[it.kind]}" alt=""></span></span>
       <span class="srow__inner"><span class="srow__top"><span class="srow__t">${esc(it.name)}</span><span class="srow__p">${money(it.price)}</span></span>
-        <span class="srow__sub"><span>UPC: ${it.upc}</span><span>Quantity: 1</span><span>Code: ${it.code}</span><span>Assoc: ${esc(it.assoc)}</span><span>Tax Rate:22%</span></span></span></button>`; };
+        <span class="srow__sub dk-only"><span>UPC: ${it.upc}</span><span>Quantity: 1</span><span>Code: ${it.code}</span><span>Assoc: ${esc(it.assoc)}</span><span>Tax Rate:22%</span></span>
+        <span class="srow__sub srow__sub--ph ph-only"><span>UPC: ${it.upc} ·</span><span>Code: ${it.code}</span><span>Qty: 1</span></span></span></button>`; };
   app.innerHTML = `
   ${toolbar({title:'Select Item', back:'Back', backAct:'items-back', line:true, right:`<button class="tb-done ${n?'':'tb-done--off'}" data-act="items-next" ${n?'':'aria-disabled="true"'}>Next</button>`})}
+  <div class="search ph-only"><label class="search__box">${I.search}<input placeholder="Enter or Scan barcode" aria-label="Enter or scan an item barcode"></label><span class="search__scan">${I.barcode}</span></div>
   <main class="spage">
     <div class="spage__label">Items</div>
     <div class="slist">
@@ -1135,10 +1470,10 @@ const missing = () => [...S.draft.values()].filter(d=>!priceOk(d)).length;
 function renderChrome(){
   const n=S.draft.size;
   const r=document.getElementById('tbr');
-  if(r) r.innerHTML = n ? `<button class="tb-done" data-act="done">${phone()?'Add':commitLabel()}${n?` (${n})`:''}</button>` : '';   // phone bar: short label
+  if(r) r.innerHTML = n ? `<button class="tb-done" data-act="done">${phone()?commitLabel():commitLabel()+(n?` (${n})`:'')}</button>` : '';   // phone bar: short label
   const t=document.getElementById('tray'); if(!t) return;
   t.hidden = !n;
-  t.innerHTML = n ? `<div class="tray__sum"><div class="tray__n">${plural(n,'service')} selected · for ${plural(S.items.length,'item')}</div><div class="tray__t tnum">${money(total())}${missing()?` · <span class="tray__warn">${missing()} need${missing()>1?'':'s'} a price</span>`:''}</div></div><button class="btn-ghost" data-act="review">Review</button><button class="btn-primary tray__add ph-only" data-act="done">${commitLabel()} (${n})</button>` : '';
+  t.innerHTML = n ? `<div class="tray__sum"><div class="tray__n"><span class="dk-only">${plural(n,'service')} selected · for ${plural(S.items.length,'item')}</span><span class="ph-only">${plural(n,'Service')} selected${S.items.length>1?` · ${S.items.length} items`:''}</span></div><div class="tray__t tnum">${money(total())}${missing()?` · <span class="tray__warn">${missing()} need${missing()>1?'':'s'} a price</span>`:''}</div></div><button class="btn-ghost" data-act="review">Review</button><button class="btn-primary tray__add ph-only" data-act="done">${commitLabel()} (${n})</button>` : '';
   // rail counters
   document.querySelectorAll('[data-count]').forEach(el=>{ const g=byId[el.dataset.count]; el.outerHTML = countFor(g); });
 }
@@ -1156,7 +1491,8 @@ function renderMenu(){
    <section class="pane"><div class="pane__scroll ${S.dir?'anim-'+S.dir:''}" id="scroll">${paneHead()}${body()}</div></section>`;
   el.querySelectorAll('.list').forEach(l=>l.classList.toggle('list--sel', !!l.querySelector('.sel')));
   // v5: Back names its destination (parent level, or Cart at the top level)
-  const bl=document.querySelector('.tb-back span'); if(bl){ const up=S.query?null:upTarget(); bl.textContent = S.query ? 'Back' : up ? (up===ROOT?'All Services':up.name) : 'Back'; }   // top level goes back to Service Item
+  const bl=document.querySelector('.tb-back span'); if(bl){ const up=S.query?null:upTarget(); bl.textContent = S.query ? 'Back' : up ? (up===ROOT?'Back':up.name) : 'Back'; }
+  if(phone()){ const lvl=!S.query && S.at!==ROOT && !S.at.fav, tt=document.querySelector('.tb-title'), ts=document.querySelector('.tb-sub'); if(tt) tt.textContent = lvl ? S.at.name : 'Select Service'; if(ts) ts.hidden = lvl; }   // top level goes back to Service Item
   if (!S.dir && keep!=null) document.getElementById('scroll').scrollTop = keep;
   S.dir='';
 }
@@ -1164,13 +1500,13 @@ function paneHead(){
   if (S.query){
     return `<div class="phd phd--search"><h1 class="phd__title">Results</h1><div class="phd__path">for “${esc(S.query)}”</div></div>`;
   }
-  if (S.at===ROOT) return `<div class="phd"><h1 class="phd__title">All Services</h1><div class="phd__path">${plural(SERVICES.length,'service')} in ${ROOT.children.length} categories</div></div>`;
+  if (S.at===ROOT) return `<div class="phd phd--root"><h1 class="phd__title">All Services</h1><div class="phd__path">${plural(SERVICES.length,'service')} in ${ROOT.children.length} categories</div></div>`;
   if (S.at.fav) return `<div class="phd"><h1 class="phd__title">Frequently Used</h1><div class="phd__path phd__path--fav">Most booked in this store</div></div>`;
   const cr = crumbs(S.at); cr.pop();
   const path = cr.length
     ? cr.map(g=>`<button class="crumb" data-act="go" data-id="${g.gid}">${esc(g.name)}</button>`).join('<span class="crumb-sep">›</span>') + `<span class="crumb-sep">·</span><span>${plural(S.at.total,'service')}</span>`
     : `<span>${plural(S.at.total,'service')}</span>`;
-  return `<div class="phd"><h1 class="phd__title">${esc(S.at.name)}</h1><div class="phd__path">${path}</div></div>`;
+  return `<div class="phd phd--level"><h1 class="phd__title">${esc(S.at.name)}</h1><div class="phd__path">${path}</div></div>`;
 }
 function groupRow(g, words){
   const t=descend(g), n=selUnder(g);
@@ -1215,15 +1551,15 @@ function body(){
       ${svcs.length?`<div class="slabel">Services · ${svcs.length}</div>${svcs.map(s=>svcRow(s,{path:true,words})).join('')}`:''}</div>`;
   }
   if (S.at===ROOT) // phone home
-    return `<div class="list"><div class="slabel">Frequently Used</div>${FAV.children.map(s=>svcRow(s,{path:true})).join('')}
+    return `<div class="list list--home"><div class="slabel">Frequently Used</div>${FAV.children.map(s=>svcRow(s,{path:true})).join('')}
       <div class="slabel">Categories</div><div class="cats">${ROOT.children.map(g=>groupRow(g)).join('')}</div></div>`;
   if (S.at.fav) return `<div class="list">${FAV.children.map(s=>svcRow(s,{path:false})).join('')}</div>`;
-  const kids=S.at.children, secs=sectionize(kids);
-  if (secs) return `<div class="list">${secs.map(sec=>`<div class="slabel">${esc(sec.t)} · ${sec.items.length}</div>${sec.items.map(s=>svcRow(s)).join('')}`).join('')}</div>`;
+  const kids=S.at.children, secs=sectionize(kids), cnt=`<div class="slabel ph-only">${plural(S.at.total,'service')}</div>`;
+  if (secs) return `<div class="list list--level">${cnt}${secs.map(sec=>`<div class="slabel">${esc(sec.t)} · ${sec.items.length}</div>${sec.items.map(s=>svcRow(s)).join('')}`).join('')}</div>`;
   const groups=kids.filter(isGroup), svcs=kids.filter(k=>!isGroup(k));
   if (groups.length && svcs.length)
-    return `<div class="list"><div class="slabel">Services</div>${svcs.map(s=>svcRow(s)).join('')}<div class="slabel">More in ${esc(S.at.name)}</div>${groups.map(g=>groupRow(g)).join('')}</div>`;
-  return `<div class="list">${kids.map(k=>isGroup(k)?groupRow(k):svcRow(k)).join('')}</div>`;
+    return `<div class="list list--level">${cnt}<div class="slabel dk-only">Services</div>${svcs.map(s=>svcRow(s)).join('')}<div class="slabel">More in ${esc(S.at.name)}</div>${groups.map(g=>groupRow(g)).join('')}</div>`;
+  return `<div class="list list--level">${cnt}${kids.map(k=>isGroup(k)?groupRow(k):svcRow(k)).join('')}</div>`;
 }
 
 /* ================= dialogs ================= */
@@ -1392,6 +1728,8 @@ const SCEN = [
   ['16','Service Item · 2 of 3 ticked', ()=>({screen:'items', items:['i1','i2']})],
   ['17','Select Service · for 2 items', ()=>({screen:'picker', items:['i1','i2'], draft:pick('Resole')})],
   ['18','Cart · one service on 2 items', ()=>({cart:['i1','i2'].map(i=>({item:i,id:svc('Resole').id,price:svc('Resole').price??90,note:''}))})],
+  ['19','Level 3 · Co-Creation › Change Label', ()=>({screen:'picker', at:grp('Co-Creation > Change Label')})],
+  ['20','Change Label · service selected', ()=>({screen:'picker', at:grp('Co-Creation > Change Label'), draft:pick('Change Label Fabric')})],
 ];
 document.getElementById('scenarios').innerHTML = SCEN.map(([k,t],i)=>`<button class="proto__sc" data-sc="${i}"><b>${k}</b>${t}</button>`).join('');
 proto.addEventListener('click', e=>{

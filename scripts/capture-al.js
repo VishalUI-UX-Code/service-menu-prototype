@@ -5,7 +5,7 @@ window.__capAL = function(root){
   const R=v=>Math.round(v*10)/10;
   const col=c=>{ const m=c&&c.match(/rgba?\(([^)]+)\)/); if(!m) return null; const p=m[1].split(/[ ,/]+/).filter(Boolean).map(Number); const a=p.length>3?p[3]:1; if(a===0) return null; return p.slice(0,3).map(v=>Math.round(v).toString(16).padStart(2,'0')).join('')+(a<1?Math.round(a*255).toString(16).padStart(2,'0'):''); };
   const icons=window.__icons||(window.__icons={});
-  const font=cs=>`${Math.round(+cs.fontWeight/100)}/${parseFloat(cs.fontSize)}/${cs.lineHeight==='normal'?'':R(parseFloat(cs.lineHeight))}/${R(parseFloat(cs.letterSpacing)||0)}`;
+  const font=cs=>`${Math.round(+cs.fontWeight/100)}/${parseFloat(cs.fontSize)}/${cs.lineHeight==='normal'?'':R(parseFloat(cs.lineHeight))}/${R(parseFloat(cs.letterSpacing)||0)}`+(/^"?DM Mono/.test(cs.fontFamily)?'/M':/^"?DM Sans/.test(cs.fontFamily)?'/D':'');
   const isInline=e=>{ const d=getComputedStyle(e).display; return d==='inline'||d==='inline-block'&&!e.children.length; };
   const visible=e=>{ const cs=getComputedStyle(e); if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity===0) return false; const r=e.getBoundingClientRect(); return r.width>0&&r.height>0; };
   const textOnly=e=>[...e.childNodes].every(n=>n.nodeType===3||(n.nodeType===1&&(isInline(n)||n.tagName==='MARK'||n.tagName==='BR')&&!n.querySelector('svg,input')&&![...n.children].some(c=>!isInline(c))));
@@ -23,6 +23,8 @@ window.__capAL = function(root){
   function node(e,parent,pcs){
     const cs=getComputedStyle(e); const r=e.getBoundingClientRect();
     const name=(typeof e.className==='string'&&e.className.split(' ')[0])||e.tagName.toLowerCase();
+    if(e.tagName==='IMG'){ return ['f','photo',R(r.width),R(r.height),null,'X X',{img:String(e.src.length)},[]]; }   // product photo: filled from the Figma image by src key
+    if(e.tagName==='svg'&&+cs.opacity===0) return null;   // hidden tick in an unchecked box
     if(e.tagName==='svg'){ const k=e.dataset.i||e.outerHTML.length+'_'+Math.round(r.width); if(!icons[k]) icons[k]=e.outerHTML.replace(/ data-i="[^"]*"/,'').replace(/currentColor/g,'#'+(col(cs.color)||'ffffff').slice(0,6)); return ['i',R(r.width),R(r.height),k,col(cs.color)]; }
     // style
     const st={}; const bg=col(cs.backgroundColor); if(bg) st.b=bg;
@@ -59,6 +61,8 @@ window.__capAL = function(root){
     let ch=[];
     const els=kids.filter(n=>n.nodeType===1); 
     const build=(n)=>{ if(n.nodeType===3){ const s=document.createElement('span'); return null; } return node(n,e,cs); };
+    // row dividers drawn as a background gradient (phone lists): inset 1px line at the bottom
+    const gm=cs.backgroundImage.match(/linear-gradient\((rgba?\([^)]+\))/); if(gm){ const bs=cs.backgroundSize.match(/(\d+(?:\.\d+)?)px\)/); const N=bs?parseFloat(bs[1]):0; const w=r.width-N; const px=parseFloat(cs.backgroundPositionX)||0; ch.push(['f','divider',R(w),1,null,'X X',{a:[R((r.width-w)*px/100),R(r.height-1)],b:col(gm[1])},[]]); }
     // pseudo-elements (connectors etc.)
     for(const w of ['::before','::after']){ const p=pseudo(e,w,r); if(p) ch.push(p); }
     if(grid){ // rows = children whose vertical ranges overlap; one-row grids keep their column tracks
@@ -77,7 +81,7 @@ window.__capAL = function(root){
     } else if(flex){ for(const n of kids){ if(n.nodeType===3){ const s=n.textContent.trim(); const rg=document.createRange(); rg.selectNodeContents(n); const b=rg.getBoundingClientRect(); ch.push(['t',R(b.width),R(b.height),font(cs),col(cs.color),'',cs.textTransform==='uppercase'?s.toUpperCase():s,'X X']); } else ch.push(node(n,e,cs)); } }
     else { // block flow: stack vertically, keep real spacing with spacers
       let prevBottom=r.top+pad[0]; const stack=[];
-      for(const n of kids){ if(n.nodeType===3) continue; const nr=n.getBoundingClientRect(); const ncs=getComputedStyle(n); if(ncs.position==='absolute'){ stack.push(node(n,e,cs)); continue; } const gapY=R(nr.top-prevBottom); if(gapY>0.5) stack.push(['s',gapY]); stack.push(node(n,e,cs)); prevBottom=nr.bottom; }
+      for(const n of kids){ if(n.nodeType===3){ const rg=document.createRange(); rg.selectNodeContents(n); const b=rg.getBoundingClientRect(); const lines=new Set([...rg.getClientRects()].map(x=>Math.round(x.top))).size; const gapY=R(b.top-prevBottom); if(gapY>0.5) stack.push(['s',gapY]); stack.push(['t',R(r.width-pad[1]-pad[3]),R(b.height),font(cs),col(cs.color),(lines>1?'m':'')+(cs.textAlign==='center'?'c':''),n.textContent.replace(/\s+/g,' ').trim(),'F X']); prevBottom=b.bottom; continue; } const nr=n.getBoundingClientRect(); const ncs=getComputedStyle(n); if(ncs.position==='absolute'){ stack.push(node(n,e,cs)); continue; } const gapY=R(nr.top-prevBottom); if(gapY>0.5) stack.push(['s',gapY]); stack.push(node(n,e,cs)); prevBottom=nr.bottom; }
       ch=ch.concat(stack); }
     sz=hug(e,r,pad,sz,st);
     return ['f',name,R(r.width),R(r.height),`${dir}${R(gap)} ${pad.join(',')} ${main} ${cross}`,sz,st,ch];

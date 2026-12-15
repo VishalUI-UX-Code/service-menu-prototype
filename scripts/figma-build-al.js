@@ -7,12 +7,13 @@ function style(f,st){
   f.fills=st.b?paint(st.b):[];
   if(st.r!=null){ if(typeof st.r==='string'){ const [a,b,c,d]=st.r.split(',').map(Number); f.topLeftRadius=a; f.topRightRadius=b; f.bottomRightRadius=c; f.bottomLeftRadius=d; } else f.cornerRadius=st.r; }
   if(st.s){ const [c,w]=st.s.split(' '); const [t,r,b,l]=w.split(',').map(Number); f.strokes=paint(c); f.strokeAlign='INSIDE'; if(t===r&&r===b&&b===l) f.strokeWeight=t; else { f.strokeTopWeight=t; f.strokeRightWeight=r; f.strokeBottomWeight=b; f.strokeLeftWeight=l; } }
+  if(st.img&&opts.img&&opts.img[st.img]) f.fills=[{type:'IMAGE',imageHash:opts.img[st.img],scaleMode:'FILL'}];
   f.clipsContent=!!st.c; if(st.o!=null) f.opacity=st.o;
 }
 function sizing(n,sz){ if(!sz) return; const [h,v]=sz.split(' '); const S=x=>x==='F'?'FILL':x==='H'?'HUG':'FIXED'; if(h!=='F'&&v!=='F'&&!n.parent) return; try{ n.layoutSizingHorizontal=S(h); }catch(e){} try{ n.layoutSizingVertical=S(v); }catch(e){} }
 function place(n,parent,abs){ parent.appendChild(n); if(abs){ n.layoutPositioning='ABSOLUTE'; n.x=abs[0]; n.y=abs[1]; } }
-function text(d,parent){ const [_,w,h,font,color,flags,chars,sz,abs]=d; const [wt,size,lh,ls]=font.split('/');
-  const t=figma.createText(); t.fontName={family:'SF Pro',style:W[wt]||'Regular'}; t.fontSize=+size; if(lh) t.lineHeight={unit:'PIXELS',value:+lh}; t.letterSpacing={unit:'PIXELS',value:+ls||0};
+function text(d,parent){ const [_,w,h,font,color,flags,chars,sz,abs]=d; const [wt,size,lh,ls,fam]=font.split('/');
+  const t=figma.createText(); t.fontName=fam==='M'?{family:'DM Mono',style:+wt<=3?'Light':+wt>=5?'Medium':'Regular'}:fam==='D'?{family:'DM Sans',style:+wt>=6?'SemiBold':+wt>=5?'Medium':'Regular'}:{family:'SF Pro',style:W[wt]||'Regular'}; t.fontSize=+size; if(lh) t.lineHeight={unit:'PIXELS',value:+lh}; t.letterSpacing={unit:'PIXELS',value:+ls||0};
   t.characters=chars; t.fills=paint(color||'ffffff'); t.name=chars.slice(0,30);
   if(flags.includes('c')) t.textAlignHorizontal='CENTER'; if(flags.includes('r')) t.textAlignHorizontal='RIGHT';
   place(t,parent,abs);
@@ -20,14 +21,15 @@ function text(d,parent){ const [_,w,h,font,color,flags,chars,sz,abs]=d; const [w
   if(flags.includes('e')||clamp){ t.textAutoResize='HEIGHT'; t.resize(Math.max(1,w),t.height); t.textTruncation='ENDING'; t.maxLines=clamp?+clamp:(flags.includes('m')?3:1); }
   else if(flags.includes('m')){ t.textAutoResize='HEIGHT'; t.resize(Math.max(1,w+0.5),t.height); }
   else t.textAutoResize='WIDTH_AND_HEIGHT';
-  if(sz&&sz.startsWith('F')) sizing(t,sz);
+  if(sz&&sz.startsWith('F')&&(flags.includes('m')||flags.includes('e')||clamp)) sizing(t,sz);   // one-line labels hug: Figma SF Pro is a hair wider than the browser
   return t; }
 function icon(d,parent){ const [_,w,h,key,color]=d; const c=icons[key]; let n;
   if(c){ n=c.createInstance(); } else { n=figma.createFrame(); n.fills=[]; n.layoutMode='VERTICAL'; }
   place(n,parent); n.resize(Math.max(1,w),Math.max(1,h)); n.name=key.slice(0,24);
   if(c&&color&&c.getSharedPluginData('smm','mono')==='1'){ const p=paint(color); for(const v of n.findAll(x=>'fills' in x)){ if(v.fills&&v.fills.length&&v.fills[0].type==='SOLID') v.fills=p; if(v.strokes&&v.strokes.length) v.strokes=p; } }
   return n; }
-function frame(d,parent,isRoot){ const [_,name,w,h,layout,sz,st,ch]=d; const f=figma.createFrame(); f.name=name;
+function frame(d,parent,isRoot){ const [_,name,w,h,layout,sz,ch]=[d[0],d[1],d[2],d[3],d[4],d[5],d[7]]; let st=d[6]||{}; const f=figma.createFrame(); f.name=name;
+  if(st.c&&ch&&ch.length&&ch.every(c=>c[0]==='t'||c[0]==='s')) st={...st,c:0};   // don't clip a box that only holds text
   let lm='VERTICAL', gap=0, pad=[0,0,0,0], main='n', cross='n';
   if(layout){ const [dg,p,m,c]=layout.split(' '); lm=dg[0]==='H'?'HORIZONTAL':'VERTICAL'; gap=parseFloat(dg.replace(/[HVw]/g,''))||0; pad=p.split(',').map(Number); main=m; cross=c; }
   f.layoutMode=lm; if(layout&&layout.split(' ')[0].includes('w')&&lm==='HORIZONTAL'){ f.layoutWrap='WRAP'; f.counterAxisSpacing=0; } f.itemSpacing=gap; [f.paddingTop,f.paddingRight,f.paddingBottom,f.paddingLeft]=pad; f.primaryAxisAlignItems=M[main]||'MIN'; f.counterAxisAlignItems=X[cross]||'MIN';
