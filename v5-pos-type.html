@@ -1177,6 +1177,11 @@ mark{background:rgba(64,156,255,.28);color:var(--white);border-radius:3px;paddin
   #app[data-mode=qa][data-device] .tray .btn-ghost,#app[data-mode=qa][data-device] .dialog__ft .btn-ghost,#app[data-mode=qa][data-device] .confirm .dialog__ft .btn-text{background:#24252d;border-color:#3d3e43}
   #app[data-mode=qa][data-device] .dialog__ft .btn-primary{background:#409cff;color:#fff}
   #app[data-mode=qa][data-device] .tray__t{color:rgba(255,255,255,.7)}
+  /* Figma [SM-M QA] 22: warning on its own red line under count + total; total white */
+  #app[data-device] .tray:has(.tray__wl){gap:12px;padding-top:12px}
+  #app[data-device] .tray__wl{margin-top:-6px;font-size:12px;line-height:14px;font-weight:400;color:#ff6961}
+  #app[data-mode=qa][data-device] .tray__wl{color:#ff453a}
+  #app[data-mode=qa][data-device] .tray:has(.tray__wl) .tray__t{color:#fff}
   #app[data-mode=qa][data-device] .fld__in{color:#fff}
   #app[data-mode=qa][data-device] .tab--on{color:#409cff}
   #app[data-mode=qa][data-device] .list--search .row__name{font-weight:500}   /* desktop-QA weight rule must not change the phone type */
@@ -1494,7 +1499,7 @@ function renderChrome(){
   if(r) r.innerHTML = n ? `<button class="tb-done" data-act="done">${phone()?commitLabel():commitLabel()+(n?` (${n})`:'')}</button>` : '';   // phone bar: short label
   const t=document.getElementById('tray'); if(!t) return;
   t.hidden = !n;
-  t.innerHTML = n ? `<div class="tray__sum"><div class="tray__n"><span class="dk-only">${plural(n,'service')} selected · for ${plural(S.items.length,'item')}</span><span class="ph-only">${plural(n,'Service')} selected${S.items.length>1?` · ${S.items.length} items`:''}</span></div><div class="tray__t tnum">${money(total())}${missing()?` · <span class="tray__warn">${missing()} need${missing()>1?'':'s'} a price</span>`:''}</div></div><button class="btn-ghost" data-act="review">Review</button><button class="btn-primary tray__add ph-only" data-act="done">${commitLabel()} (${n})</button>` : '';
+  t.innerHTML = n ? `<div class="tray__sum"><div class="tray__n"><span class="dk-only">${plural(n,'service')} selected</span><span class="ph-only">${plural(n,'Service')} selected</span></div><div class="tray__t tnum">${money(total())}${missing()?`<span class="dk-only"> · <span class="tray__warn">${missing()} need${missing()>1?'':'s'} a price</span></span>`:''}</div></div>${missing()?`<div class="tray__wl ph-only">${missing()} need${missing()>1?'':'s'} a price</div>`:''}<button class="btn-ghost" data-act="review">Review</button><button class="btn-primary tray__add ph-only" data-act="done">${commitLabel()} (${n})</button>` : '';
   // rail counters
   document.querySelectorAll('[data-count]').forEach(el=>{ const g=byId[el.dataset.count]; el.outerHTML = countFor(g); });
 }
@@ -1751,6 +1756,7 @@ const SCEN = [
   ['18','Cart · one service on 2 items', ()=>({cart:['i1','i2'].map(i=>({item:i,id:svc('Resole').id,price:svc('Resole').price??90,note:''}))})],
   ['19','Level 3 · Co-Creation › Change Label', ()=>({screen:'picker', at:grp('Co-Creation > Change Label')})],
   ['20','Change Label · service selected', ()=>({screen:'picker', at:grp('Co-Creation > Change Label'), draft:pick('Change Label Fabric')})],
+  ['21','Workshop · 2 services for 3 items, 1 needs a price', ()=>({screen:'picker', items:ITEMS.map(i=>i.id), at:svc('Textile').parent, draft:pick('Change Laces Plain Color','Textile')})],
 ];
 document.getElementById('scenarios').innerHTML = SCEN.map(([k,t],i)=>`<button class="proto__sc" data-sc="${i}"><b>${k}</b>${t}</button>`).join('');
 proto.addEventListener('click', e=>{
